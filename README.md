@@ -18,6 +18,13 @@
 
 ---
 
+## Download Android APK
+
+A ready-to-install universal Android APK (v1.0.0) is included in this repository:
+- [`releases/mindsprint-v1.0.0.apk`](releases/mindsprint-v1.0.0.apk) (~48 MB)
+
+---
+
 ## Documentation
 
 | Document | What It Covers |
