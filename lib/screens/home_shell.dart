@@ -75,7 +75,7 @@ class _HomeShellState extends State<HomeShell> {
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     subtitle: Text(
-                      'Age ${p.age} • ${p.ageBand.title} • Level ${p.level}',
+                      '${p.overallTier.emoji} ${p.overallTier.badgeLabel} • XP Lv ${p.level}',
                     ),
                     trailing: selected
                         ? const Icon(Icons.check_circle_rounded,
@@ -155,7 +155,7 @@ class _HomeShellState extends State<HomeShell> {
                     ],
                   ),
                   Text(
-                    'Lv ${profile.level} • ${profile.ageBand.title}',
+                    '${profile.overallTier.emoji} ${profile.overallTier.badgeLabel}',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

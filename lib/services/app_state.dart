@@ -11,6 +11,7 @@ class SessionOutcome {
   final int previousSkillScore;
   final int newSkillScore;
   final bool leveledUpSkill;
+  final SkillTier? promotedToTier;
   final bool leveledUpOverall;
   final bool completedDailySprintNow;
   final List<BadgeDefinition> newBadges;
@@ -22,6 +23,7 @@ class SessionOutcome {
     required this.previousSkillScore,
     required this.newSkillScore,
     required this.leveledUpSkill,
+    this.promotedToTier,
     required this.leveledUpOverall,
     required this.completedDailySprintNow,
     required this.newBadges,
@@ -48,9 +50,9 @@ class AppState extends ChangeNotifier {
   List<KidProfile> get profiles => List.unmodifiable(_profiles);
   List<EnglishLesson> get allEnglishLessons => _englishLessons;
 
-  List<EnglishLesson> englishLessonsFor(AgeBand? ageBand) {
-    if (ageBand == null) return _englishLessons;
-    return _englishLessons.where((l) => l.ageBand == ageBand).toList();
+  List<EnglishLesson> englishLessonsFor(SkillTier? tier) {
+    if (tier == null) return _englishLessons;
+    return _englishLessons.where((l) => l.tier == tier).toList();
   }
 
   KidProfile? get activeProfile {
@@ -123,14 +125,14 @@ class AppState extends ChangeNotifier {
 
   Future<KidProfile> addProfile({
     required String name,
-    required int age,
+    required SkillTier startingTier,
     required String avatarId,
   }) async {
     final id = 'kid_${DateTime.now().microsecondsSinceEpoch}';
     final profile = KidProfile.create(
       id: id,
       name: name.trim(),
-      age: age.clamp(3, 12),
+      startingTier: startingTier,
       avatarId: avatarId,
     );
     _profiles = [..._profiles, profile];
@@ -151,16 +153,38 @@ class AppState extends ChangeNotifier {
   Future<void> updateProfile({
     required String profileId,
     String? name,
-    int? age,
+    SkillTier? startingTier,
     String? avatarId,
+    bool applyTierToAllSkills = false,
   }) async {
     _profiles = _profiles.map((p) {
       if (p.id != profileId) return p;
+      final nextTier = startingTier ?? p.startingTier;
+      final nextLevels = applyTierToAllSkills
+          ? {for (final s in SkillType.values) s: nextTier.startingSkillLevel}
+          : p.skillLevels;
       return p.copyWith(
         name: name?.trim().isNotEmpty == true ? name!.trim() : p.name,
-        age: age?.clamp(3, 12) ?? p.age,
+        startingTier: nextTier,
         avatarId: avatarId ?? p.avatarId,
+        skillLevels: nextLevels,
       );
+    }).toList();
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Allows parents to tune an individual skill's tier independently (Option B).
+  Future<void> setSkillTier({
+    required String profileId,
+    required SkillType skill,
+    required SkillTier tier,
+  }) async {
+    _profiles = _profiles.map((p) {
+      if (p.id != profileId) return p;
+      final updatedLevels = Map<SkillType, int>.from(p.skillLevels)
+        ..[skill] = tier.startingSkillLevel;
+      return p.copyWith(skillLevels: updatedLevels);
     }).toList();
     notifyListeners();
     await _persist();
@@ -181,7 +205,7 @@ class AppState extends ChangeNotifier {
       return KidProfile.create(
         id: p.id,
         name: p.name,
-        age: p.age,
+        startingTier: p.startingTier,
         avatarId: p.avatarId,
       );
     }).toList();
@@ -223,14 +247,17 @@ class AppState extends ChangeNotifier {
     }
     final newSkillScore = (prevSkillScore + scoreDelta).clamp(100, 1000);
 
-    // Adaptive skill level (1..10)
+    // Independent per-skill mastery level (1..10) -> drives per-skill SkillTier!
     final prevSkillLevel = profile.skillLevels[skill] ?? 1;
+    final prevTier = SkillTierMeta.fromSkillLevel(prevSkillLevel);
     var newSkillLevel = prevSkillLevel;
     if (accuracy >= 0.8 && prevSkillLevel < 10) {
       newSkillLevel = prevSkillLevel + 1;
     } else if (accuracy < 0.4 && prevSkillLevel > 1) {
       newSkillLevel = prevSkillLevel - 1;
     }
+    final newTier = SkillTierMeta.fromSkillLevel(newSkillLevel);
+    final promotedToTier = newTier.index > prevTier.index ? newTier : null;
 
     // Streak update
     var newStreak = profile.streakDays;
@@ -357,6 +384,7 @@ class AppState extends ChangeNotifier {
       previousSkillScore: prevSkillScore,
       newSkillScore: newSkillScore,
       leveledUpSkill: newSkillLevel > prevSkillLevel,
+      promotedToTier: promotedToTier,
       leveledUpOverall: updatedProfile.level > prevLevel,
       completedDailySprintNow: completedDailySprintNow,
       newBadges: newlyUnlockedIds.map(BadgeDefinition.byId).toList(),

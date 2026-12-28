@@ -18,7 +18,7 @@ class GamesTab extends StatefulWidget {
 
 class _GamesTabState extends State<GamesTab> {
   SkillType? _filter;
-  bool _showAllAgeLessons = false;
+  bool _showAllTierLessons = false;
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +35,13 @@ class _GamesTabState extends State<GamesTab> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
-          Text(
-            'Tuned for ${profile.ageBand.title}s (${profile.ageBand.ageRange}) — pick any game or English lesson!',
-            style: Theme.of(context).textTheme.bodyMedium,
+          const Text(
+            'Every skill adapts independently at your own pace — pick any lesson or game!',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -83,7 +87,7 @@ class _GamesTabState extends State<GamesTab> {
 
           ...skills.map((skill) {
             final best = profile.bestGameScores[skill] ?? 0;
-            final level = profile.skillLevels[skill] ?? 1;
+            final skillTier = profile.tierForSkill(skill);
             final skillScore = profile.skillScores[skill] ?? 250;
 
             return Padding(
@@ -137,7 +141,7 @@ class _GamesTabState extends State<GamesTab> {
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
-                                      'Level $level',
+                                      skillTier.shortLabel,
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w800,
@@ -231,11 +235,11 @@ class _GamesTabState extends State<GamesTab> {
             ),
             TextButton(
               onPressed: () =>
-                  setState(() => _showAllAgeLessons = !_showAllAgeLessons),
+                  setState(() => _showAllTierLessons = !_showAllTierLessons),
               child: Text(
-                _showAllAgeLessons
-                    ? 'My Age (${profile.ageBand.ageRange})'
-                    : 'Show All Ages (3–12)',
+                _showAllTierLessons
+                    ? 'My Level (${profile.englishTier.shortLabel})'
+                    : 'Show All Levels (1–4)',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
@@ -248,7 +252,7 @@ class _GamesTabState extends State<GamesTab> {
         Builder(
           builder: (context) {
             final lessons = widget.appState.englishLessonsFor(
-              _showAllAgeLessons ? null : profile.ageBand,
+              _showAllTierLessons ? null : profile.englishTier,
             );
             if (lessons.isEmpty) {
               return const SizedBox.shrink();
@@ -315,7 +319,7 @@ class _GamesTabState extends State<GamesTab> {
                                         ),
                                       ),
                                     ),
-                                    if (_showAllAgeLessons) ...[
+                                    if (_showAllTierLessons) ...[
                                       const SizedBox(width: 6),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
@@ -328,7 +332,7 @@ class _GamesTabState extends State<GamesTab> {
                                               BorderRadius.circular(999),
                                         ),
                                         child: Text(
-                                          lesson.ageBand.ageRange,
+                                          lesson.tier.levelLabel,
                                           style: const TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w800,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/english_lesson.dart';
+import '../models/kid_profile.dart';
 import '../models/skill_type.dart';
 import '../services/app_state.dart';
 import '../theme/app_theme.dart';
@@ -237,7 +238,26 @@ class GameResultScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            if (outcome.leveledUpSkill)
+                            if (outcome.promotedToTier != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '${outcome.promotedToTier!.emoji} ${outcome.promotedToTier!.title}!',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primaryDark,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              )
+                            else if (outcome.leveledUpSkill)
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,

@@ -23,7 +23,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late final TextEditingController _nameController;
-  late int _selectedAge;
+  late SkillTier _selectedTier;
   late String _selectedAvatarId;
   bool _saving = false;
 
@@ -34,7 +34,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
     _nameController =
         TextEditingController(text: widget.editingProfile?.name ?? '');
-    _selectedAge = widget.editingProfile?.age ?? 8;
+    _selectedTier =
+        widget.editingProfile?.startingTier ?? SkillTier.explorer;
     _selectedAvatarId =
         widget.editingProfile?.avatarId ?? KidAvatar.all.first.id;
   }
@@ -54,13 +55,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await widget.appState.updateProfile(
         profileId: widget.editingProfile!.id,
         name: name,
-        age: _selectedAge,
+        startingTier: _selectedTier,
         avatarId: _selectedAvatarId,
       );
     } else {
       await widget.appState.addProfile(
         name: name,
-        age: _selectedAge,
+        startingTier: _selectedTier,
         avatarId: _selectedAvatarId,
       );
     }
@@ -72,7 +73,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ageBand = AgeBandMeta.fromAge(_selectedAge);
     final canSubmit = _nameController.text.trim().isNotEmpty && !_saving;
 
     return Scaffold(
@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Daily 5-minute brain workouts for curious kids.',
+                        'Daily 5-minute brain workouts that grow at your own pace.',
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -117,7 +117,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
               // Name Input
               Text(
-                "What's the explorer's name?",
+                "What's the player's name?",
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -172,117 +172,100 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Age Selector (3-12)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Select Age (3–12)',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'Age $_selectedAge • ${ageBand.title}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
+              // Starting Level Selector (Tiers 1–4)
+              Text(
+                'Choose a Starting Level',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: List.generate(10, (i) {
-                  final age = 3 + i;
-                  final selected = age == _selectedAge;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedAge = age),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: selected ? AppColors.primaryDark : AppColors.border,
-                          width: 1.5,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '$age',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          color: selected ? Colors.white : AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 14),
-
-              // Adaptive Tier Preview Banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceTint,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                  ),
+              const SizedBox(height: 4),
+              const Text(
+                'Math, English, Memory & Logic will each adapt independently as they play!',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: AppColors.primary,
-                      size: 26,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: 12),
+
+              ...SkillTier.values.map((tier) {
+                final selected = tier == _selectedTier;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedTier = tier),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: selected ? AppColors.surfaceTint : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: selected ? AppColors.primary : AppColors.border,
+                          width: selected ? 2.2 : 1.5,
+                        ),
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            '${ageBand.title} Track (${ageBand.ageRange})',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryDark,
-                              fontSize: 14,
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? AppColors.primary.withValues(alpha: 0.14)
+                                  : AppColors.background,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              tier.emoji,
+                              style: const TextStyle(fontSize: 24),
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            ageBand.description,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tier.badgeLabel,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15,
+                                    color: selected
+                                        ? AppColors.primaryDark
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  tier.description,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
                             ),
+                          ),
+                          Icon(
+                            selected
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: selected
+                                ? AppColors.primary
+                                : AppColors.border,
+                            size: 24,
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 18),
               SprintButton(
                 label: _isEditing
                     ? 'Save Changes'

@@ -23,7 +23,7 @@ class LessonLearnCard {
 
 class EnglishLesson {
   final String id;
-  final AgeBand ageBand;
+  final SkillTier tier;
   final int orderIndex;
   final String title;
   final String subtitle;
@@ -34,7 +34,7 @@ class EnglishLesson {
 
   const EnglishLesson({
     required this.id,
-    required this.ageBand,
+    required this.tier,
     required this.orderIndex,
     required this.title,
     required this.subtitle,

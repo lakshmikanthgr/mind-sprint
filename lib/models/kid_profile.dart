@@ -1,51 +1,88 @@
 import 'package:material_ui/material_ui.dart';
 import 'skill_type.dart';
 
-enum AgeBand {
-  sprout, // 3-4
-  explorer, // 5-6
-  adventurer, // 7-9
-  champion, // 10-12
+/// Four progressive mastery tiers that each skill moves through independently.
+enum SkillTier {
+  sprout, // Level 1 (skillLevels 1-2)
+  explorer, // Level 2 (skillLevels 3-4)
+  adventurer, // Level 3 (skillLevels 5-7)
+  champion, // Level 4 (skillLevels 8-10)
 }
 
-extension AgeBandMeta on AgeBand {
-  String get title => switch (this) {
-        AgeBand.sprout => 'Little Sprout',
-        AgeBand.explorer => 'Explorer',
-        AgeBand.adventurer => 'Adventurer',
-        AgeBand.champion => 'Champion',
+extension SkillTierMeta on SkillTier {
+  int get tierNumber => switch (this) {
+        SkillTier.sprout => 1,
+        SkillTier.explorer => 2,
+        SkillTier.adventurer => 3,
+        SkillTier.champion => 4,
       };
 
-  String get ageRange => switch (this) {
-        AgeBand.sprout => 'Ages 3–4',
-        AgeBand.explorer => 'Ages 5–6',
-        AgeBand.adventurer => 'Ages 7–9',
-        AgeBand.champion => 'Ages 10–12',
+  String get levelLabel => 'Level $tierNumber';
+
+  String get emoji => switch (this) {
+        SkillTier.sprout => '🌱',
+        SkillTier.explorer => '🧭',
+        SkillTier.adventurer => '🚀',
+        SkillTier.champion => '🏆',
       };
+
+  String get title => switch (this) {
+        SkillTier.sprout => 'Sprout',
+        SkillTier.explorer => 'Explorer',
+        SkillTier.adventurer => 'Adventurer',
+        SkillTier.champion => 'Champion',
+      };
+
+  String get badgeLabel => 'Level $tierNumber • $title';
+
+  String get shortLabel => '$emoji L$tierNumber $title';
 
   String get description => switch (this) {
-        AgeBand.sprout =>
-          'ABCs, animal sounds, counting 1–5, 2×2 memory & color patterns',
-        AgeBand.explorer =>
-          'Phonics & sight words, visual sums, 3×3 memory & shape patterns',
-        AgeBand.adventurer =>
-          'Grammar, reading & vocab, mental math, 4×4 memory & number logic',
-        AgeBand.champion =>
-          'Advanced vocab & inference, speed math, 5×5 memory & tricky sequences',
+        SkillTier.sprout =>
+          'First steps — ABCs, animal sounds, counting 1–5, 2×2 memory & bright patterns',
+        SkillTier.explorer =>
+          'Early readers — phonics, visual sums, 3×3 memory & shape patterns',
+        SkillTier.adventurer =>
+          'Growing thinkers — grammar, times tables, 4×4 memory & number logic',
+        SkillTier.champion =>
+          'Master challenges — roots, inference, algebra, 5×5 memory & tricky sequences',
       };
 
-  static AgeBand fromAge(int age) {
-    if (age <= 4) return AgeBand.sprout;
-    if (age <= 6) return AgeBand.explorer;
-    if (age <= 9) return AgeBand.adventurer;
-    return AgeBand.champion;
+  /// Starting per-skill level (1..10) when a kid starts in this tier.
+  int get startingSkillLevel => switch (this) {
+        SkillTier.sprout => 1,
+        SkillTier.explorer => 3,
+        SkillTier.adventurer => 5,
+        SkillTier.champion => 8,
+      };
+
+  int get startingSkillScore => switch (this) {
+        SkillTier.sprout => 160,
+        SkillTier.explorer => 250,
+        SkillTier.adventurer => 360,
+        SkillTier.champion => 500,
+      };
+
+  static SkillTier fromSkillLevel(int level) {
+    if (level <= 2) return SkillTier.sprout;
+    if (level <= 4) return SkillTier.explorer;
+    if (level <= 7) return SkillTier.adventurer;
+    return SkillTier.champion;
   }
 
-  static AgeBand fromName(String name) {
-    return AgeBand.values.firstWhere(
-      (b) => b.name == name,
-      orElse: () => AgeBand.explorer,
+  static SkillTier fromName(String name) {
+    return SkillTier.values.firstWhere(
+      (t) => t.name == name,
+      orElse: () => SkillTier.explorer,
     );
+  }
+
+  /// Backward-compatibility helper for legacy profiles saved with an `age` field.
+  static SkillTier fromLegacyAge(int age) {
+    if (age <= 4) return SkillTier.sprout;
+    if (age <= 6) return SkillTier.explorer;
+    if (age <= 9) return SkillTier.adventurer;
+    return SkillTier.champion;
   }
 }
 
@@ -125,28 +162,28 @@ class BadgeDefinition {
     BadgeDefinition(
       id: 'math_whiz',
       title: 'Rocket Pilot',
-      description: 'Reach Level 3 in Rocket Math.',
+      description: 'Reach Explorer Tier (Lv 3+) in Rocket Math.',
       emoji: '🚀',
       color: Color(0xFFFF6B6B),
     ),
     BadgeDefinition(
       id: 'word_wizard',
       title: 'Word Wizard',
-      description: 'Reach Level 3 in Word Spark.',
+      description: 'Reach Explorer Tier (Lv 3+) in Word Spark.',
       emoji: '📖',
       color: Color(0xFF0EA5E9),
     ),
     BadgeDefinition(
       id: 'memory_master',
       title: 'Memory Ace',
-      description: 'Reach Level 3 in Memory Matrix.',
+      description: 'Reach Explorer Tier (Lv 3+) in Memory Matrix.',
       emoji: '🧠',
       color: Color(0xFF8B5CF6),
     ),
     BadgeDefinition(
       id: 'logic_legend',
       title: 'Puzzle Pro',
-      description: 'Reach Level 3 in Pattern Lab.',
+      description: 'Reach Explorer Tier (Lv 3+) in Pattern Lab.',
       emoji: '🧩',
       color: Color(0xFF10B981),
     ),
@@ -223,14 +260,14 @@ class GameSessionRecord {
 class KidProfile {
   final String id;
   final String name;
-  final int age;
+  final SkillTier startingTier;
   final String avatarId;
   final int xp;
   final int streakDays;
   final String? lastPlayedDateKey; // YYYY-MM-DD
   final List<String> activeDateKeys;
   final Map<SkillType, int> skillScores; // 100..1000
-  final Map<SkillType, int> skillLevels; // 1..10
+  final Map<SkillType, int> skillLevels; // 1..10 (drives per-skill SkillTier!)
   final Map<SkillType, int> bestGameScores;
   final List<String> unlockedBadges;
   final Map<String, int> completedLessons; // lessonId -> best stars (1..3)
@@ -241,7 +278,7 @@ class KidProfile {
   const KidProfile({
     required this.id,
     required this.name,
-    required this.age,
+    required this.startingTier,
     required this.avatarId,
     this.xp = 0,
     this.streakDays = 0,
@@ -260,25 +297,19 @@ class KidProfile {
   factory KidProfile.create({
     required String id,
     required String name,
-    required int age,
+    required SkillTier startingTier,
     required String avatarId,
   }) {
-    final baseScore = switch (AgeBandMeta.fromAge(age)) {
-      AgeBand.sprout => 160,
-      AgeBand.explorer => 200,
-      AgeBand.adventurer => 250,
-      AgeBand.champion => 300,
-    };
     return KidProfile(
       id: id,
       name: name,
-      age: age,
+      startingTier: startingTier,
       avatarId: avatarId,
       skillScores: {
-        for (final s in SkillType.values) s: baseScore,
+        for (final s in SkillType.values) s: startingTier.startingSkillScore,
       },
       skillLevels: {
-        for (final s in SkillType.values) s: 1,
+        for (final s in SkillType.values) s: startingTier.startingSkillLevel,
       },
       bestGameScores: {
         for (final s in SkillType.values) s: 0,
@@ -286,7 +317,23 @@ class KidProfile {
     );
   }
 
-  AgeBand get ageBand => AgeBandMeta.fromAge(age);
+  /// Each skill has its own independent mastery tier derived from its skillLevel (1..10).
+  SkillTier tierForSkill(SkillType skill) {
+    final lv = skillLevels[skill] ?? startingTier.startingSkillLevel;
+    return SkillTierMeta.fromSkillLevel(lv);
+  }
+
+  /// Current Reading / English tier (used for English Lessons spotlight & filtering).
+  SkillTier get englishTier => tierForSkill(SkillType.reading);
+
+  /// Overall summary tier based on average skill level across all 4 skills.
+  SkillTier get overallTier {
+    if (skillLevels.isEmpty) return startingTier;
+    final avg = skillLevels.values.fold<int>(0, (a, b) => a + b) /
+        skillLevels.length;
+    return SkillTierMeta.fromSkillLevel(avg.round());
+  }
+
   KidAvatar get avatar => KidAvatar.byId(avatarId);
 
   int get level => (xp ~/ 250) + 1;
@@ -317,7 +364,7 @@ class KidProfile {
 
   KidProfile copyWith({
     String? name,
-    int? age,
+    SkillTier? startingTier,
     String? avatarId,
     int? xp,
     int? streakDays,
@@ -335,7 +382,7 @@ class KidProfile {
     return KidProfile(
       id: id,
       name: name ?? this.name,
-      age: age ?? this.age,
+      startingTier: startingTier ?? this.startingTier,
       avatarId: avatarId ?? this.avatarId,
       xp: xp ?? this.xp,
       streakDays: streakDays ?? this.streakDays,
@@ -355,7 +402,7 @@ class KidProfile {
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
-        'age': age,
+        'startingTier': startingTier.name,
         'avatarId': avatarId,
         'xp': xp,
         'streakDays': streakDays,
@@ -378,6 +425,16 @@ class KidProfile {
       };
 
   factory KidProfile.fromJson(Map<String, dynamic> json) {
+    // Seamless migration from legacy `age` profiles to `startingTier`
+    final SkillTier tier;
+    if (json['startingTier'] is String) {
+      tier = SkillTierMeta.fromName(json['startingTier'] as String);
+    } else if (json['age'] is int) {
+      tier = SkillTierMeta.fromLegacyAge(json['age'] as int);
+    } else {
+      tier = SkillTier.explorer;
+    }
+
     Map<SkillType, int> parseSkillMap(dynamic raw, int fallback) {
       final result = {for (final s in SkillType.values) s: fallback};
       if (raw is Map) {
@@ -400,10 +457,24 @@ class KidProfile {
       }
     }
 
+    // Migrate legacy skillLevels that were all 1 under an older age-based profile
+    final rawLevels = parseSkillMap(json['skillLevels'], tier.startingSkillLevel);
+    final isLegacyAgeProfile =
+        json['startingTier'] == null && json['age'] is int;
+    final migratedLevels = isLegacyAgeProfile
+        ? {
+            for (final e in rawLevels.entries)
+              e.key: (e.value < tier.startingSkillLevel
+                      ? tier.startingSkillLevel
+                      : e.value)
+                  .clamp(1, 10),
+          }
+        : rawLevels;
+
     return KidProfile(
       id: json['id'] as String? ?? 'kid_1',
       name: json['name'] as String? ?? 'Explorer',
-      age: (json['age'] as int? ?? 8).clamp(3, 12),
+      startingTier: tier,
       avatarId: json['avatarId'] as String? ?? 'fox',
       xp: json['xp'] as int? ?? 0,
       streakDays: json['streakDays'] as int? ?? 0,
@@ -412,8 +483,8 @@ class KidProfile {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      skillScores: parseSkillMap(json['skillScores'], 250),
-      skillLevels: parseSkillMap(json['skillLevels'], 1),
+      skillScores: parseSkillMap(json['skillScores'], tier.startingSkillScore),
+      skillLevels: migratedLevels,
       bestGameScores: parseSkillMap(json['bestGameScores'], 0),
       unlockedBadges: (json['unlockedBadges'] as List<dynamic>?)
               ?.map((e) => e.toString())

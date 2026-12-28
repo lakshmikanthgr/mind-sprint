@@ -303,7 +303,7 @@ class _ParentTabState extends State<ParentTab> {
                                   ),
                                 ),
                                 Text(
-                                  'Age ${p.age} • ${p.ageBand.title}',
+                                  '${p.overallTier.emoji} ${p.overallTier.badgeLabel}',
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: AppColors.textSecondary,
@@ -446,7 +446,7 @@ class _ParentTabState extends State<ParentTab> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            'Lv ${profile.skillLevels[skill] ?? 1}',
+                            profile.tierForSkill(skill).shortLabel,
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 12,
@@ -464,7 +464,7 @@ class _ParentTabState extends State<ParentTab> {
 
           const SizedBox(height: 16),
 
-          // Adaptive Age & Profile Controls
+          // Per-Skill Level & Profile Controls (Option B)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
@@ -476,34 +476,99 @@ class _ParentTabState extends State<ParentTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Difficulty & Profile Settings',
-                  style: const TextStyle(
+                const Text(
+                  'Per-Skill Difficulty Levels',
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Adaptive Age: ${profile.age} (${profile.ageBand.title} Track)',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDark,
+                const SizedBox(height: 4),
+                const Text(
+                  'Each skill adapts automatically as they play, or tap any level below to adjust manually:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
                 ),
-                Slider(
-                  value: profile.age.toDouble().clamp(3, 12),
-                  min: 3,
-                  max: 12,
-                  divisions: 9,
-                  label: 'Age ${profile.age}',
-                  onChanged: (v) {
-                    widget.appState.updateProfile(
-                      profileId: profile.id,
-                      age: v.round(),
-                    );
-                  },
-                ),
+                const SizedBox(height: 12),
+                ...SkillType.values.map((skill) {
+                  final currentTier = profile.tierForSkill(skill);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${skill.emoji} ${skill.fullLabel}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              currentTier.badgeLabel,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                                color: skill.darkColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: SkillTier.values.map((tier) {
+                            final selected = tier == currentTier;
+                            return Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    widget.appState.setSkillTier(
+                                      profileId: profile.id,
+                                      skill: skill,
+                                      tier: tier,
+                                    );
+                                  },
+                                  child: Container(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? skill.primaryColor
+                                          : AppColors.background,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: selected
+                                            ? skill.darkColor
+                                            : AppColors.border,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '${tier.emoji} L${tier.tierNumber}',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                        color: selected
+                                            ? Colors.white
+                                            : AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 10,

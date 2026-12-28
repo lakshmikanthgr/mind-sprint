@@ -4,22 +4,21 @@ This document details MindSprint's educational content, age-adaptive tracks, gam
 
 ---
 
-## 1. Adaptive Age Tracks (Ages 3–12)
+## 1. Per-Skill Adaptive Levels (Tiers 1–4)
 
-Each kid profile selects an exact age (`3` through `12`), which maps to an `AgeBand` in `lib/models/kid_profile.dart`:
+Instead of locking kids to a birthday age, each profile picks a 1-tap **Starting Level** during onboarding, and then **Math, English/Words, Memory, and Logic each progress independently** through 4 mastery tiers (`SkillTier` in `lib/models/kid_profile.dart`):
 
-| Age Band | Ages | Starting Skill Score | Focus & Cognitive Style |
+| Tier | Skill Levels | Starting Score | Focus & Cognitive Style |
 | --- | --- | --- | --- |
-| **Little Sprout** | 3–4 | 160 | ABC letters, animal sounds, colors, counting 1–5, 2×2 memory grids, bright ABAB patterns |
-| **Explorer** | 5–6 | 200 | Phonics & sight words, visual sums, 3×3 memory grids, shape patterns |
-| **Adventurer** | 7–9 | 250 | Grammar, reading & vocab, mental math, 3×3–4×4 memory grids, skip-counting & category logic |
-| **Champion** | 10–12 | 300 | Roots, figurative language & inference, speed math, 4×4–5×5 grids, squares/Fibonacci/analogies |
+| **Level 1 • 🌱 Sprout** | Lv 1–2 | 160 | First steps — ABCs, animal sounds, colors, counting 1–5, 2×2 memory grids, bright ABAB patterns |
+| **Level 2 • 🧭 Explorer** | Lv 3–4 | 250 | Early readers — phonics & sight words, visual sums, 3×3 memory grids, shape patterns |
+| **Level 3 • 🚀 Adventurer** | Lv 5–7 | 360 | Growing thinkers — grammar, times tables, 4×4 memory grids, skip-counting & category logic |
+| **Level 4 • 🏆 Champion** | Lv 8–10 | 500 | Master challenges — roots, figurative language & inference, speed math, 5×5 grids, squares/Fibonacci/analogies |
 
-### Dynamic Mastery Scaling (Levels 1–10)
-In addition to age band, each skill independently tracks a `skillLevel` (`1..10`):
-- **Accuracy ≥ 80%**: Skill level increments by `+1` (up to `10`), increasing numeric ranges, tile counts, or preview speed.
-- **Accuracy < 40%**: Skill level eases down by `-1` (floor `1`) so kids stay challenged without getting frustrated.
-- **Parent Override**: Parents can adjust a child's age track anytime from the math-gated Parent Summary tab.
+### Independent Auto-Promotion & Parent Controls
+- **Accuracy ≥ 80%**: That skill's level increments by `+1` (up to `10`). Crossing a tier boundary (`Lv 2 → 3`, `Lv 4 → 5`, `Lv 7 → 8`) celebrates a **Tier Promotion** on the results screen!
+- **Accuracy < 40%**: Gently eases that skill back by `-1` (floor `1`) to keep learning fun and frustration-free.
+- **Parent Override**: Parents can adjust each of the 4 skills independently (`L1–L4`) from the math-gated Parent Summary tab.
 
 ---
 

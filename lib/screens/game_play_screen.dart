@@ -30,7 +30,7 @@ class GamePlayScreen extends StatefulWidget {
 
 class _GamePlayScreenState extends State<GamePlayScreen> {
   late final DateTime _startedAt;
-  late final AgeBand _ageBand;
+  late final SkillTier _skillTier;
   late final int _skillLevel;
   late final String _profileId;
 
@@ -80,7 +80,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
     super.initState();
     _startedAt = DateTime.now();
     final profile = widget.appState.activeProfile!;
-    _ageBand = profile.ageBand;
+    _skillTier = profile.tierForSkill(widget.skill);
     _skillLevel = profile.skillLevels[widget.skill] ?? 1;
     _profileId = profile.id;
 
@@ -104,7 +104,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
       case SkillType.math:
         setState(() {
           _choiceQuestions = MathEngine.generateSession(
-            ageBand: _ageBand,
+            tier: _skillTier,
             skillLevel: _skillLevel,
           );
           _loading = false;
@@ -113,12 +113,12 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
         final qs = db.isReady
             ? await LogicEngine.generateFromDb(
                 db: db,
-                ageBand: _ageBand,
+                tier: _skillTier,
                 skillLevel: _skillLevel,
                 profileId: _profileId,
               )
             : LogicEngine.generateSession(
-                ageBand: _ageBand,
+                tier: _skillTier,
                 skillLevel: _skillLevel,
               );
         if (!mounted) return;
@@ -130,11 +130,11 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
         final rounds = db.isReady
             ? await WordEngine.generateFromDb(
                 db: db,
-                ageBand: _ageBand,
+                tier: _skillTier,
                 profileId: _profileId,
               )
             : WordEngine.generateSession(
-                ageBand: _ageBand,
+                tier: _skillTier,
                 skillLevel: _skillLevel,
               );
         if (!mounted) return;
@@ -145,7 +145,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
       case SkillType.memory:
         setState(() {
           _memoryRounds = MemoryEngine.generateSession(
-            ageBand: _ageBand,
+            tier: _skillTier,
             skillLevel: _skillLevel,
           );
           _loading = false;

@@ -194,7 +194,7 @@ class ProgressTab extends StatelessWidget {
                 const SizedBox(height: 14),
                 ...SkillType.values.map((skill) {
                   final score = profile.skillScores[skill] ?? 250;
-                  final level = profile.skillLevels[skill] ?? 1;
+                  final tier = profile.tierForSkill(skill);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Column(
@@ -218,7 +218,7 @@ class ProgressTab extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              '$score • Lv $level',
+                              '$score • ${tier.shortLabel}',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,

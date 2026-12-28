@@ -72,7 +72,7 @@ class _EnglishLessonIntroScreenState extends State<EnglishLessonIntroScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '${lesson.ageBand.title} • ${lesson.ageBand.ageRange}',
+                      '${lesson.tier.emoji} ${lesson.tier.badgeLabel}',
                       style: TextStyle(
                         color: lesson.color,
                         fontWeight: FontWeight.w800,

@@ -90,7 +90,7 @@ class TodayTab extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              '${profile.ageBand.title} • Age ${profile.age}',
+                              '${profile.overallTier.emoji} ${profile.overallTier.badgeLabel}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -256,7 +256,7 @@ class TodayTab extends StatelessWidget {
                                   Text(
                                     done
                                         ? 'Completed! Tap to replay'
-                                        : '${skill.fullLabel} • Level ${profile.skillLevels[skill] ?? 1}',
+                                        : '${skill.fullLabel} • ${profile.tierForSkill(skill).shortLabel}',
                                     style: TextStyle(
                                       color: isNext
                                           ? AppColors.textSecondary
@@ -312,7 +312,7 @@ class TodayTab extends StatelessWidget {
           // Featured English Lesson Spotlight
           Builder(
             builder: (context) {
-              final lessons = appState.englishLessonsFor(profile.ageBand);
+              final lessons = appState.englishLessonsFor(profile.englishTier);
               if (lessons.isEmpty) return const SizedBox.shrink();
               final nextLesson = lessons.firstWhere(
                 (l) => !profile.completedLessons.containsKey(l.id),
@@ -452,7 +452,7 @@ class TodayTab extends StatelessWidget {
             itemBuilder: (context, idx) {
               final skill = SkillType.values[idx];
               final score = profile.skillScores[skill] ?? 250;
-              final level = profile.skillLevels[skill] ?? 1;
+              final skillTier = profile.tierForSkill(skill);
 
               return GestureDetector(
                 onTap: () => _launchGame(context, skill),
@@ -490,7 +490,7 @@ class TodayTab extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              'Lv $level',
+                              '${skillTier.emoji} L${skillTier.tierNumber}',
                               style: TextStyle(
                                 color: skill.darkColor,
                                 fontWeight: FontWeight.w800,

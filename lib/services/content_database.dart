@@ -12,14 +12,14 @@ import '../models/kid_profile.dart';
 class StoredChoiceRow {
   final String id;
   final String skill;
-  final AgeBand ageBand;
+  final SkillTier tier;
   final String? lessonId;
   final ChoiceQuestion question;
 
   const StoredChoiceRow({
     required this.id,
     required this.skill,
-    required this.ageBand,
+    required this.tier,
     this.lessonId,
     required this.question,
   });
@@ -27,14 +27,14 @@ class StoredChoiceRow {
 
 class StoredScrambleRow {
   final String id;
-  final AgeBand ageBand;
+  final SkillTier tier;
   final String word;
   final String emoji;
   final String hint;
 
   const StoredScrambleRow({
     required this.id,
-    required this.ageBand,
+    required this.tier,
     required this.word,
     required this.emoji,
     required this.hint,
@@ -274,7 +274,7 @@ class ContentDatabase {
     for (final rawLesson in (lessonsJson['lessons'] as List<dynamic>? ?? [])
         .whereType<Map<String, dynamic>>()) {
       final lessonId = rawLesson['id'] as String;
-      final band = AgeBandMeta.fromName(rawLesson['ageBand'] as String);
+      final tier = SkillTierMeta.fromName(rawLesson['ageBand'] as String);
       final cards = (rawLesson['learnCards'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
           .map(LessonLearnCard.fromJson)
@@ -286,7 +286,7 @@ class ContentDatabase {
       _memLessons.add(
         EnglishLesson(
           id: lessonId,
-          ageBand: band,
+          tier: tier,
           orderIndex: rawLesson['orderIndex'] as int? ?? 1,
           title: rawLesson['title'] as String? ?? '',
           subtitle: rawLesson['subtitle'] as String? ?? '',
@@ -300,20 +300,20 @@ class ContentDatabase {
       );
 
       for (final q in questions) {
-        _memChoices.add(_choiceFromJson(q, 'english_lesson', band, lessonId));
+        _memChoices.add(_choiceFromJson(q, 'english_lesson', tier, lessonId));
       }
     }
 
     for (final q in (bankJson['wordChoices'] as List<dynamic>? ?? [])
         .whereType<Map<String, dynamic>>()) {
-      final band = AgeBandMeta.fromName(q['ageBand'] as String);
-      _memChoices.add(_choiceFromJson(q, 'reading', band, null));
+      final tier = SkillTierMeta.fromName(q['ageBand'] as String);
+      _memChoices.add(_choiceFromJson(q, 'reading', tier, null));
     }
 
     for (final q in (bankJson['logicChoices'] as List<dynamic>? ?? [])
         .whereType<Map<String, dynamic>>()) {
-      final band = AgeBandMeta.fromName(q['ageBand'] as String);
-      _memChoices.add(_choiceFromJson(q, 'logic', band, null));
+      final tier = SkillTierMeta.fromName(q['ageBand'] as String);
+      _memChoices.add(_choiceFromJson(q, 'logic', tier, null));
     }
 
     for (final s in (bankJson['wordScrambles'] as List<dynamic>? ?? [])
@@ -321,7 +321,7 @@ class ContentDatabase {
       _memScrambles.add(
         StoredScrambleRow(
           id: s['id'] as String,
-          ageBand: AgeBandMeta.fromName(s['ageBand'] as String),
+          tier: SkillTierMeta.fromName(s['ageBand'] as String),
           word: (s['word'] as String).toUpperCase(),
           emoji: s['emoji'] as String? ?? '⭐',
           hint: s['hint'] as String? ?? '',
@@ -333,7 +333,7 @@ class ContentDatabase {
   StoredChoiceRow _choiceFromJson(
     Map<String, dynamic> q,
     String skill,
-    AgeBand band,
+    SkillTier tier,
     String? lessonId,
   ) {
     final options = (q['options'] as List<dynamic>? ?? [])
@@ -342,7 +342,7 @@ class ContentDatabase {
     return StoredChoiceRow(
       id: q['id'] as String,
       skill: skill,
-      ageBand: band,
+      tier: tier,
       lessonId: lessonId,
       question: ChoiceQuestion(
         id: q['id'] as String,
@@ -356,24 +356,24 @@ class ContentDatabase {
     );
   }
 
-  Future<List<EnglishLesson>> getEnglishLessons({AgeBand? ageBand}) async {
+  Future<List<EnglishLesson>> getEnglishLessons({SkillTier? tier}) async {
     if (!_initialized) await init();
 
     if (_isMemoryMode) {
-      final filtered = ageBand == null
+      final filtered = tier == null
           ? List<EnglishLesson>.from(_memLessons)
-          : _memLessons.where((l) => l.ageBand == ageBand).toList();
+          : _memLessons.where((l) => l.tier == tier).toList();
       filtered.sort((a, b) {
-        final bandCmp = a.ageBand.index.compareTo(b.ageBand.index);
-        return bandCmp != 0 ? bandCmp : a.orderIndex.compareTo(b.orderIndex);
+        final tierCmp = a.tier.index.compareTo(b.tier.index);
+        return tierCmp != 0 ? tierCmp : a.orderIndex.compareTo(b.orderIndex);
       });
       return filtered;
     }
 
     final rows = await _db!.query(
       'english_lessons',
-      where: ageBand != null ? 'age_band = ?' : null,
-      whereArgs: ageBand != null ? [ageBand.name] : null,
+      where: tier != null ? 'age_band = ?' : null,
+      whereArgs: tier != null ? [tier.name] : null,
       orderBy: 'order_index ASC',
     );
 
@@ -385,7 +385,7 @@ class ContentDatabase {
           .toList();
       return EnglishLesson(
         id: row['id'] as String,
-        ageBand: AgeBandMeta.fromName(row['age_band'] as String),
+        tier: SkillTierMeta.fromName(row['age_band'] as String),
         orderIndex: row['order_index'] as int? ?? 1,
         title: row['title'] as String? ?? '',
         subtitle: row['subtitle'] as String? ?? '',
@@ -399,8 +399,8 @@ class ContentDatabase {
     }).toList();
 
     lessons.sort((a, b) {
-      final bandCmp = a.ageBand.index.compareTo(b.ageBand.index);
-      return bandCmp != 0 ? bandCmp : a.orderIndex.compareTo(b.orderIndex);
+      final tierCmp = a.tier.index.compareTo(b.tier.index);
+      return tierCmp != 0 ? tierCmp : a.orderIndex.compareTo(b.orderIndex);
     });
     return lessons;
   }
@@ -434,7 +434,7 @@ class ContentDatabase {
   /// Fetches choice questions prioritizing ones the kid has NOT seen yet!
   Future<List<ChoiceQuestion>> getAdaptiveChoiceQuestions({
     required String skill,
-    required AgeBand ageBand,
+    required SkillTier tier,
     required String profileId,
     required int limit,
     Random? random,
@@ -446,7 +446,7 @@ class ContentDatabase {
     if (_isMemoryMode) {
       final seen = _memSeen[profileId] ?? const <String>{};
       final matching = _memChoices
-          .where((c) => c.skill == skill && c.ageBand == ageBand)
+          .where((c) => c.skill == skill && c.tier == tier)
           .toList();
       final unseen = matching.where((c) => !seen.contains(c.id)).toList()
         ..shuffle(rng);
@@ -468,7 +468,7 @@ class ContentDatabase {
         ORDER BY (s.seen_at IS NOT NULL) ASC, s.seen_at ASC, RANDOM()
         LIMIT ?
         ''',
-        [profileId, skill, ageBand.name, limit],
+        [profileId, skill, tier.name, limit],
       );
       picked = rows.map(_rowToChoiceQuestion).toList();
     }
@@ -478,7 +478,7 @@ class ContentDatabase {
 
   /// Fetches Word Builder scrambles prioritizing unseen ones for this kid!
   Future<List<ScrambleQuestion>> getAdaptiveScrambles({
-    required AgeBand ageBand,
+    required SkillTier tier,
     required String profileId,
     required int limit,
     Random? random,
@@ -489,8 +489,7 @@ class ContentDatabase {
     List<StoredScrambleRow> rows;
     if (_isMemoryMode) {
       final seen = _memSeen[profileId] ?? const <String>{};
-      final matching =
-          _memScrambles.where((s) => s.ageBand == ageBand).toList();
+      final matching = _memScrambles.where((s) => s.tier == tier).toList();
       final unseen = matching.where((s) => !seen.contains(s.id)).toList()
         ..shuffle(rng);
       final alreadySeen = matching.where((s) => seen.contains(s.id)).toList()
@@ -507,13 +506,13 @@ class ContentDatabase {
         ORDER BY (s.seen_at IS NOT NULL) ASC, s.seen_at ASC, RANDOM()
         LIMIT ?
         ''',
-        [profileId, ageBand.name, limit],
+        [profileId, tier.name, limit],
       );
       rows = raw
           .map(
             (r) => StoredScrambleRow(
               id: r['id'] as String,
-              ageBand: AgeBandMeta.fromName(r['age_band'] as String),
+              tier: SkillTierMeta.fromName(r['age_band'] as String),
               word: r['word'] as String,
               emoji: r['emoji'] as String? ?? '⭐',
               hint: r['hint'] as String? ?? '',

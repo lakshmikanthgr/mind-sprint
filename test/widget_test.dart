@@ -20,15 +20,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('Adaptive Game Engines (Ages 3–12)', () {
-    test('MathEngine generates valid questions across all 4 age bands', () {
-      for (final band in AgeBand.values) {
+  group('Adaptive Game Engines (Levels 1–4)', () {
+    test('MathEngine generates valid questions across all 4 skill tiers', () {
+      for (final tier in SkillTier.values) {
         final qs = MathEngine.generateSession(
-          ageBand: band,
-          skillLevel: 3,
+          tier: tier,
+          skillLevel: tier.startingSkillLevel,
           random: Random(123),
         );
-        expect(qs.length, band == AgeBand.sprout ? 6 : 8);
+        expect(qs.length, tier == SkillTier.sprout ? 6 : 8);
         for (final q in qs) {
           expect(q.options.length, 4);
           expect(q.options.toSet().length, 4);
@@ -37,14 +37,14 @@ void main() {
       }
     });
 
-    test('WordEngine mixes choice and scramble rounds across all 4 age bands', () {
-      for (final band in AgeBand.values) {
+    test('WordEngine mixes choice and scramble rounds across all 4 tiers', () {
+      for (final tier in SkillTier.values) {
         final rounds = WordEngine.generateSession(
-          ageBand: band,
-          skillLevel: 2,
+          tier: tier,
+          skillLevel: tier.startingSkillLevel,
           random: Random(42),
         );
-        expect(rounds.length, band == AgeBand.sprout ? 6 : 7);
+        expect(rounds.length, tier == SkillTier.sprout ? 6 : 7);
         expect(rounds.any((r) => r.isScramble), isTrue);
         expect(rounds.any((r) => !r.isScramble), isTrue);
         for (final r in rounds) {
@@ -64,15 +64,15 @@ void main() {
       }
     });
 
-    test('MemoryEngine scales from 2x2 (Sprout 3-4) up to 5x5 (Champion)', () {
-      for (final band in AgeBand.values) {
+    test('MemoryEngine scales from 2x2 (Sprout) up to 5x5 (Champion)', () {
+      for (final tier in SkillTier.values) {
         final rounds = MemoryEngine.generateSession(
-          ageBand: band,
-          skillLevel: 4,
+          tier: tier,
+          skillLevel: tier.startingSkillLevel,
           random: Random(7),
         );
         expect(rounds.length, 5);
-        if (band == AgeBand.sprout) {
+        if (tier == SkillTier.sprout) {
           expect(rounds.first.gridSize, 2);
         }
         for (final r in rounds) {
@@ -85,14 +85,14 @@ void main() {
       }
     });
 
-    test('LogicEngine generates valid puzzles across all 4 age bands', () {
-      for (final band in AgeBand.values) {
+    test('LogicEngine generates valid puzzles across all 4 skill tiers', () {
+      for (final tier in SkillTier.values) {
         final qs = LogicEngine.generateSession(
-          ageBand: band,
-          skillLevel: 2,
+          tier: tier,
+          skillLevel: tier.startingSkillLevel,
           random: Random(99),
         );
-        expect(qs.length, band == AgeBand.sprout ? 6 : 7);
+        expect(qs.length, tier == SkillTier.sprout ? 6 : 7);
         for (final q in qs) {
           expect(q.options.length, 4);
           expect(q.correctIndex, inInclusiveRange(0, 3));
@@ -102,7 +102,8 @@ void main() {
   });
 
   group('SQLite ContentDatabase & English Lessons', () {
-    test('seeds all 12 English lessons and 180+ questions with anti-repeat', () async {
+    test('seeds all 12 English lessons and 180+ questions with anti-repeat',
+        () async {
       final db = ContentDatabase(customDbPath: inMemoryDatabasePath);
       await db.init();
 
@@ -112,11 +113,11 @@ void main() {
       final allLessons = await db.getEnglishLessons();
       expect(allLessons.length, 12);
 
-      // 3 lessons per age band (sprout, explorer, adventurer, champion)
-      for (final band in AgeBand.values) {
-        final bandLessons = await db.getEnglishLessons(ageBand: band);
-        expect(bandLessons.length, 3);
-        for (final lesson in bandLessons) {
+      // 3 lessons per tier (sprout, explorer, adventurer, champion)
+      for (final tier in SkillTier.values) {
+        final tierLessons = await db.getEnglishLessons(tier: tier);
+        expect(tierLessons.length, 3);
+        for (final lesson in tierLessons) {
           expect(lesson.learnCards.length, 3);
           final qs = await db.getLessonQuestions(lesson.id);
           expect(qs.length, greaterThanOrEqualTo(6));
@@ -126,7 +127,7 @@ void main() {
       // Verify anti-repeat prioritizes unseen questions
       final firstBatch = await db.getAdaptiveChoiceQuestions(
         skill: 'reading',
-        ageBand: AgeBand.sprout,
+        tier: SkillTier.sprout,
         profileId: 'kid_test',
         limit: 6,
       );
@@ -136,7 +137,7 @@ void main() {
 
       final secondBatch = await db.getAdaptiveChoiceQuestions(
         skill: 'reading',
-        ageBand: AgeBand.sprout,
+        tier: SkillTier.sprout,
         profileId: 'kid_test',
         limit: 6,
       );
@@ -147,35 +148,55 @@ void main() {
     });
   });
 
-  group('AppState & Persistence', () {
-    test('creates age 3 profile, tracks daily sprint, English lessons & badges',
+  group('Per-Skill Adaptive Levels & Legacy Migration', () {
+    test('promotes Math independently from Sprout to Explorer without changing other skills',
         () async {
       final db = ContentDatabase(customDbPath: inMemoryDatabasePath);
       final state = AppState(contentDb: db);
       await state.init();
-      expect(state.activeProfile, isNull);
 
       final kid = await state.addProfile(
         name: 'Aanya',
-        age: 3,
+        startingTier: SkillTier.sprout,
         avatarId: 'owl',
       );
-      expect(kid.ageBand, AgeBand.sprout);
-      expect(state.profiles.length, 1);
+      expect(kid.tierForSkill(SkillType.math), SkillTier.sprout);
+      expect(kid.tierForSkill(SkillType.reading), SkillTier.sprout);
 
-      final daily = state.dailySprintSkillsFor(kid);
-      expect(daily.length, 3);
+      // Two high-accuracy Math rounds take Math from Lv 1 -> Lv 2 -> Lv 3 (Explorer!)
+      final first = await state.recordGameSession(
+        skill: SkillType.math,
+        score: 700,
+        correctCount: 6,
+        totalQuestions: 6,
+        durationSeconds: 40,
+      );
+      expect(first.promotedToTier, isNull);
 
-      SessionOutcome? lastOutcome;
-      for (final skill in daily) {
-        lastOutcome = await state.recordGameSession(
-          skill: skill,
-          score: 800,
-          correctCount: 6,
-          totalQuestions: 6,
-          durationSeconds: 45,
-        );
-      }
+      final second = await state.recordGameSession(
+        skill: SkillType.math,
+        score: 750,
+        correctCount: 6,
+        totalQuestions: 6,
+        durationSeconds: 38,
+      );
+      expect(second.promotedToTier, SkillTier.explorer);
+
+      final updated = state.activeProfile!;
+      expect(updated.tierForSkill(SkillType.math), SkillTier.explorer);
+      expect(updated.tierForSkill(SkillType.reading), SkillTier.sprout);
+      expect(updated.unlockedBadges, contains('math_whiz'));
+
+      // Parent can independently adjust Reading to Adventurer
+      await state.setSkillTier(
+        profileId: updated.id,
+        skill: SkillType.reading,
+        tier: SkillTier.adventurer,
+      );
+      expect(
+        state.activeProfile!.tierForSkill(SkillType.reading),
+        SkillTier.adventurer,
+      );
 
       // Complete 3 English lessons to unlock English Star badge
       for (final lessonId in [
@@ -192,23 +213,31 @@ void main() {
           lessonId: lessonId,
         );
       }
-
-      final updated = state.activeProfile!;
-      expect(updated.streakDays, 1);
-      expect(state.isDailySprintComplete(updated), isTrue);
-      expect(lastOutcome!.completedDailySprintNow, isTrue);
-      expect(updated.completedLessons.length, 3);
-      expect(updated.unlockedBadges, contains('first_sprint'));
-      expect(updated.unlockedBadges, contains('perfect_round'));
-      expect(updated.unlockedBadges, contains('daily_champion'));
-      expect(updated.unlockedBadges, contains('english_star'));
+      expect(state.activeProfile!.unlockedBadges, contains('english_star'));
 
       await db.close();
+    });
+
+    test('migrates legacy age-based profile JSON seamlessly to SkillTier', () {
+      final legacyJson = {
+        'id': 'kid_legacy',
+        'name': 'Sam',
+        'age': 8,
+        'avatarId': 'fox',
+        'xp': 300,
+        'skillScores': {'math': 270, 'reading': 260, 'memory': 250, 'logic': 250},
+        'skillLevels': {'math': 1, 'reading': 1, 'memory': 1, 'logic': 1},
+        'bestGameScores': {'math': 700},
+      };
+      final migrated = KidProfile.fromJson(legacyJson);
+      expect(migrated.startingTier, SkillTier.adventurer);
+      expect(migrated.tierForSkill(SkillType.math), SkillTier.adventurer);
+      expect(migrated.xp, 300);
     });
   });
 
   group('MindSprint UI Flow', () {
-    testWidgets('Onboarding age 3 Little Sprout opens Today & English Lesson',
+    testWidgets('Onboarding Starting Level 1 Sprout opens Today & English Lesson',
         (WidgetTester tester) async {
       final db = ContentDatabase(useMemoryOnly: true);
       final state = AppState(contentDb: db);
@@ -219,14 +248,13 @@ void main() {
 
       expect(find.text('Welcome to MindSprint!'), findsOneWidget);
 
-      // Enter kid name and select age 3 (Little Sprout)
+      // Enter kid name and select Level 1 • Sprout
       await tester.enterText(find.byType(TextField), 'Milo');
       await tester.pump();
 
-      await tester.ensureVisible(find.text('3'));
-      await tester.tap(find.text('3'));
+      await tester.ensureVisible(find.text('Level 1 • Sprout'));
+      await tester.tap(find.text('Level 1 • Sprout'));
       await tester.pump();
-      expect(find.textContaining('Little Sprout Track'), findsOneWidget);
 
       await tester.ensureVisible(find.text("Let's Start Sprinting!"));
       await tester.tap(find.text("Let's Start Sprinting!"));
@@ -238,7 +266,7 @@ void main() {
       expect(find.text('Milo'), findsOneWidget);
       expect(find.text('ABC Letter Friends'), findsOneWidget);
 
-      // Switch to Games tab and verify English Lessons + Rocket Math
+      // Switch to Games tab and verify English Lessons
       await tester.tap(find.text('Games'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));

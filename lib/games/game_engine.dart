@@ -72,30 +72,30 @@ class MemoryRound {
 
 class MathEngine {
   static List<ChoiceQuestion> generateSession({
-    required AgeBand ageBand,
+    required SkillTier tier,
     required int skillLevel,
     int? count,
     Random? random,
   }) {
     final rng = random ?? Random();
-    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 8);
+    final total = count ?? (tier == SkillTier.sprout ? 6 : 8);
     final questions = <ChoiceQuestion>[];
     for (var i = 0; i < total; i++) {
-      questions.add(_generateOne(ageBand, skillLevel, i, rng));
+      questions.add(_generateOne(tier, skillLevel, i, rng));
     }
     return questions;
   }
 
   static ChoiceQuestion _generateOne(
-    AgeBand band,
+    SkillTier tier,
     int level,
     int index,
     Random rng,
   ) {
-    final boost = ((level - 1) ~/ 2).clamp(0, 4);
+    final boost = (level - tier.startingSkillLevel).clamp(0, 3);
 
-    switch (band) {
-      case AgeBand.sprout:
+    switch (tier) {
+      case SkillTier.sprout:
         // Ages 3-4: concrete emoji counting, tiny +1/+2 visual adding, bigger group
         final emojis = ['🍎', '⭐', '🐶', '🎈', '🍓', '🦆', '🍪', '🦋'];
         final icon = emojis[rng.nextInt(emojis.length)];
@@ -146,7 +146,7 @@ class MathEngine {
           );
         }
 
-      case AgeBand.explorer:
+      case SkillTier.explorer:
         final mode = index % 3;
         if (mode == 0) {
           final emojis = ['🍎', '⭐', '🎈', '🍓', '🐟', '🍪'];
@@ -195,7 +195,7 @@ class MathEngine {
           );
         }
 
-      case AgeBand.adventurer:
+      case SkillTier.adventurer:
         final mode = index % 4;
         if (mode == 0) {
           final isAdd = rng.nextBool();
@@ -256,7 +256,7 @@ class MathEngine {
           return _buildExpressionCompare(rng, maxFactor: 7 + boost);
         }
 
-      case AgeBand.champion:
+      case SkillTier.champion:
         final mode = index % 4;
         if (mode == 0) {
           if (rng.nextBool()) {
@@ -412,25 +412,25 @@ class WordEngine {
   /// Primary SQLite-backed generator with per-kid anti-repeat prioritization.
   static Future<List<WordRound>> generateFromDb({
     required ContentDatabase db,
-    required AgeBand ageBand,
+    required SkillTier tier,
     required String profileId,
     int? count,
     Random? random,
   }) async {
     final rng = random ?? Random();
-    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
-    final scrambleTarget = ageBand == AgeBand.sprout ? 2 : 3;
+    final total = count ?? (tier == SkillTier.sprout ? 6 : 7);
+    final scrambleTarget = tier == SkillTier.sprout ? 2 : 3;
     final choiceTarget = total - scrambleTarget;
 
     final choices = await db.getAdaptiveChoiceQuestions(
       skill: 'reading',
-      ageBand: ageBand,
+      tier: tier,
       profileId: profileId,
       limit: choiceTarget,
       random: rng,
     );
     final scrambles = await db.getAdaptiveScrambles(
-      ageBand: ageBand,
+      tier: tier,
       profileId: profileId,
       limit: scrambleTarget,
       random: rng,
@@ -438,8 +438,8 @@ class WordEngine {
 
     if (choices.isEmpty && scrambles.isEmpty) {
       return generateSession(
-        ageBand: ageBand,
-        skillLevel: 1,
+        tier: tier,
+        skillLevel: tier.startingSkillLevel,
         count: total,
         random: rng,
       );
@@ -463,16 +463,16 @@ class WordEngine {
 
   /// Synchronous fallback generator (used when SQLite isn't loaded yet).
   static List<WordRound> generateSession({
-    required AgeBand ageBand,
+    required SkillTier tier,
     required int skillLevel,
     int? count,
     Random? random,
   }) {
     final rng = random ?? Random();
-    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
-    final choices = List<ChoiceQuestion>.from(_fallbackChoicesFor(ageBand))
+    final total = count ?? (tier == SkillTier.sprout ? 6 : 7);
+    final choices = List<ChoiceQuestion>.from(_fallbackChoicesFor(tier))
       ..shuffle(rng);
-    final scrambles = List<_ScrambleSeed>.from(_fallbackScramblesFor(ageBand))
+    final scrambles = List<_ScrambleSeed>.from(_fallbackScramblesFor(tier))
       ..shuffle(rng);
 
     final rounds = <WordRound>[];
@@ -480,7 +480,7 @@ class WordEngine {
     var scrambleIdx = 0;
 
     for (var i = 0; i < total; i++) {
-      final useScramble = (i == 1 || i == 3 || (i == 5 && ageBand != AgeBand.sprout)) &&
+      final useScramble = (i == 1 || i == 3 || (i == 5 && tier != SkillTier.sprout)) &&
           scrambleIdx < scrambles.length;
       if (useScramble) {
         final seed = scrambles[scrambleIdx++];
@@ -523,9 +523,9 @@ class WordEngine {
     );
   }
 
-  static List<ChoiceQuestion> _fallbackChoicesFor(AgeBand band) {
-    switch (band) {
-      case AgeBand.sprout:
+  static List<ChoiceQuestion> _fallbackChoicesFor(SkillTier tier) {
+    switch (tier) {
+      case SkillTier.sprout:
         return const [
           ChoiceQuestion(
             badge: 'Picture Match',
@@ -560,7 +560,7 @@ class WordEngine {
             explanation: 'Apple starts with A!',
           ),
         ];
-      case AgeBand.explorer:
+      case SkillTier.explorer:
         return const [
           ChoiceQuestion(
             badge: 'Picture Match',
@@ -595,7 +595,7 @@ class WordEngine {
             explanation: 'BEE and TREE rhyme!',
           ),
         ];
-      case AgeBand.adventurer:
+      case SkillTier.adventurer:
         return const [
           ChoiceQuestion(
             badge: 'Synonym Match',
@@ -630,7 +630,7 @@ class WordEngine {
             explanation: 'Courageous means brave and fearless!',
           ),
         ];
-      case AgeBand.champion:
+      case SkillTier.champion:
         return const [
           ChoiceQuestion(
             badge: 'Vocab Boost',
@@ -668,27 +668,27 @@ class WordEngine {
     }
   }
 
-  static List<_ScrambleSeed> _fallbackScramblesFor(AgeBand band) {
-    switch (band) {
-      case AgeBand.sprout:
+  static List<_ScrambleSeed> _fallbackScramblesFor(SkillTier tier) {
+    switch (tier) {
+      case SkillTier.sprout:
         return const [
           _ScrambleSeed(word: 'CAT', emoji: '🐱', hint: 'Purrs and says meow'),
           _ScrambleSeed(word: 'DOG', emoji: '🐶', hint: 'Wags its tail and barks'),
           _ScrambleSeed(word: 'SUN', emoji: '☀️', hint: 'Bright in the daytime sky'),
         ];
-      case AgeBand.explorer:
+      case SkillTier.explorer:
         return const [
           _ScrambleSeed(word: 'STAR', emoji: '⭐', hint: 'Shines in the night sky'),
           _ScrambleSeed(word: 'FISH', emoji: '🐟', hint: 'Swims in the water'),
           _ScrambleSeed(word: 'CAKE', emoji: '🎂', hint: 'Yummy birthday treat'),
         ];
-      case AgeBand.adventurer:
+      case SkillTier.adventurer:
         return const [
           _ScrambleSeed(word: 'PLANET', emoji: '🪐', hint: 'Orbits around a star'),
           _ScrambleSeed(word: 'ROCKET', emoji: '🚀', hint: 'Blasts into outer space'),
           _ScrambleSeed(word: 'CASTLE', emoji: '🏰', hint: 'Home for kings and queens'),
         ];
-      case AgeBand.champion:
+      case SkillTier.champion:
         return const [
           _ScrambleSeed(word: 'GALAXY', emoji: '🌌', hint: 'Billions of stars together'),
           _ScrambleSeed(word: 'COMPASS', emoji: '🧭', hint: 'Points toward magnetic north'),
@@ -711,13 +711,13 @@ class _ScrambleSeed {
 
 class MemoryEngine {
   static List<MemoryRound> generateSession({
-    required AgeBand ageBand,
+    required SkillTier tier,
     required int skillLevel,
     int rounds = 5,
     Random? random,
   }) {
     final rng = random ?? Random();
-    final levelBoost = ((skillLevel - 1) ~/ 3).clamp(0, 2);
+    final levelBoost = (skillLevel - tier.startingSkillLevel).clamp(0, 2);
     final result = <MemoryRound>[];
 
     for (var i = 0; i < rounds; i++) {
@@ -725,21 +725,21 @@ class MemoryEngine {
       int tiles;
       int previewMs;
 
-      switch (ageBand) {
-        case AgeBand.sprout:
+      switch (tier) {
+        case SkillTier.sprout:
           // Ages 3-4: super friendly 2x2 grid -> gentle 3x3 grid
           gridSize = i < 3 ? 2 : 3;
           tiles = gridSize == 2 ? (i == 0 ? 2 : 2 + (i >= 2 ? 1 : 0)) : 3;
           previewMs = 3100 - (i * 120);
-        case AgeBand.explorer:
+        case SkillTier.explorer:
           gridSize = 3;
           tiles = (3 + (i ~/ 2) + (levelBoost > 0 ? 1 : 0)).clamp(3, 5);
           previewMs = 2600 - (i * 120);
-        case AgeBand.adventurer:
+        case SkillTier.adventurer:
           gridSize = i < 2 ? 3 : 4;
           tiles = (4 + (i ~/ 2) + levelBoost).clamp(4, gridSize == 3 ? 5 : 7);
           previewMs = 2150 - (i * 100);
-        case AgeBand.champion:
+        case SkillTier.champion:
           gridSize = i < 3 ? 4 : 5;
           tiles = (5 + i + levelBoost).clamp(5, gridSize == 4 ? 8 : 10);
           previewMs = 1850 - (i * 90);
@@ -768,26 +768,26 @@ class LogicEngine {
   /// Primary SQLite-backed generator combining procedural sequences with SQLite logic puzzles.
   static Future<List<ChoiceQuestion>> generateFromDb({
     required ContentDatabase db,
-    required AgeBand ageBand,
+    required SkillTier tier,
     required int skillLevel,
     required String profileId,
     int? count,
     Random? random,
   }) async {
     final rng = random ?? Random();
-    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+    final total = count ?? (tier == SkillTier.sprout ? 6 : 7);
 
     final dbLogic = await db.getAdaptiveChoiceQuestions(
       skill: 'logic',
-      ageBand: ageBand,
+      tier: tier,
       profileId: profileId,
       limit: 4,
       random: rng,
     );
 
     final procedural = <ChoiceQuestion>[
-      ..._generateNumberSequences(ageBand, skillLevel, rng),
-      ..._generateShapePatterns(ageBand, rng),
+      ..._generateNumberSequences(tier, skillLevel, rng),
+      ..._generateShapePatterns(tier, rng),
     ]..shuffle(rng);
 
     final pool = <ChoiceQuestion>[
@@ -812,17 +812,17 @@ class LogicEngine {
 
   /// Synchronous generator (used in unit tests and fallback paths).
   static List<ChoiceQuestion> generateSession({
-    required AgeBand ageBand,
+    required SkillTier tier,
     required int skillLevel,
     int? count,
     Random? random,
   }) {
     final rng = random ?? Random();
-    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+    final total = count ?? (tier == SkillTier.sprout ? 6 : 7);
     final pool = <ChoiceQuestion>[
-      ..._generateNumberSequences(ageBand, skillLevel, rng),
-      ..._generateShapePatterns(ageBand, rng),
-      ..._fallbackOddOneOutFor(ageBand),
+      ..._generateNumberSequences(tier, skillLevel, rng),
+      ..._generateShapePatterns(tier, rng),
+      ..._fallbackOddOneOutFor(tier),
     ]..shuffle(rng);
 
     return pool.take(total).map((q) {
@@ -841,25 +841,25 @@ class LogicEngine {
   }
 
   static List<ChoiceQuestion> _generateNumberSequences(
-    AgeBand band,
+    SkillTier tier,
     int level,
     Random rng,
   ) {
     final list = <ChoiceQuestion>[];
-    if (band == AgeBand.sprout) {
+    if (tier == SkillTier.sprout) {
       // Simple counting up by +1 (1, 2, 3, ?)
       final start = 1 + rng.nextInt(3);
       final seq = List.generate(3, (i) => start + i);
       final ans = start + 3;
       list.add(_seqChoice(seq, ans, 'Counting up: ${seq.join(', ')}, $ans!', rng));
-    } else if (band == AgeBand.explorer) {
+    } else if (tier == SkillTier.explorer) {
       for (final step in [1, 2]) {
         final start = 1 + rng.nextInt(5);
         final seq = List.generate(4, (i) => start + i * step);
         final ans = start + 4 * step;
         list.add(_seqChoice(seq, ans, 'Each number adds +$step!', rng));
       }
-    } else if (band == AgeBand.adventurer) {
+    } else if (tier == SkillTier.adventurer) {
       for (final step in [3, 5, 4]) {
         final start = 2 + rng.nextInt(10);
         final seq = List.generate(4, (i) => start + i * step);
@@ -913,7 +913,7 @@ class LogicEngine {
   }
 
   static List<ChoiceQuestion> _generateShapePatterns(
-    AgeBand band,
+    SkillTier tier,
     Random rng,
   ) {
     final sets = [
@@ -934,11 +934,11 @@ class LogicEngine {
       String answer;
       String explain;
 
-      if (band == AgeBand.sprout || band == AgeBand.explorer) {
+      if (tier == SkillTier.sprout || tier == SkillTier.explorer) {
         seq = '$a  $b  $a  $b  ?';
         answer = a;
         explain = 'The pattern alternates $a then $b!';
-      } else if (band == AgeBand.adventurer) {
+      } else if (tier == SkillTier.adventurer) {
         seq = '$a  $b  $c  $a  $b  ?';
         answer = c;
         explain = 'The repeating trio is $a $b $c!';
@@ -962,9 +962,9 @@ class LogicEngine {
     return out;
   }
 
-  static List<ChoiceQuestion> _fallbackOddOneOutFor(AgeBand band) {
-    switch (band) {
-      case AgeBand.sprout:
+  static List<ChoiceQuestion> _fallbackOddOneOutFor(SkillTier tier) {
+    switch (tier) {
+      case SkillTier.sprout:
         return const [
           ChoiceQuestion(
             badge: 'Odd One Out',
@@ -983,7 +983,7 @@ class LogicEngine {
             explanation: 'You play with a Ball; the others are foods!',
           ),
         ];
-      case AgeBand.explorer:
+      case SkillTier.explorer:
         return const [
           ChoiceQuestion(
             badge: 'Odd One Out',
@@ -1002,7 +1002,7 @@ class LogicEngine {
             explanation: 'Plane flies in the sky; the others are pets!',
           ),
         ];
-      case AgeBand.adventurer:
+      case SkillTier.adventurer:
         return const [
           ChoiceQuestion(
             badge: 'Odd One Out',
@@ -1021,7 +1021,7 @@ class LogicEngine {
             explanation: 'A circle has no straight sides or corners!',
           ),
         ];
-      case AgeBand.champion:
+      case SkillTier.champion:
         return const [
           ChoiceQuestion(
             badge: 'Odd One Out',
