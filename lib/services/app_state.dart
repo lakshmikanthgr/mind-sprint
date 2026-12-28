@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import '../models/english_lesson.dart';
 import '../models/kid_profile.dart';
 import '../models/skill_type.dart';
+import 'content_database.dart';
 import 'storage_service.dart';
 
 class SessionOutcome {
@@ -29,15 +31,27 @@ class SessionOutcome {
 
 class AppState extends ChangeNotifier {
   final StorageService _storage;
+  final ContentDatabase contentDb;
 
   List<KidProfile> _profiles = [];
+  List<EnglishLesson> _englishLessons = const [];
   String? _activeProfileId;
   bool _isLoaded = false;
 
-  AppState({StorageService? storage}) : _storage = storage ?? StorageService();
+  AppState({
+    StorageService? storage,
+    ContentDatabase? contentDb,
+  })  : _storage = storage ?? StorageService(),
+        contentDb = contentDb ?? ContentDatabase();
 
   bool get isLoaded => _isLoaded;
   List<KidProfile> get profiles => List.unmodifiable(_profiles);
+  List<EnglishLesson> get allEnglishLessons => _englishLessons;
+
+  List<EnglishLesson> englishLessonsFor(AgeBand? ageBand) {
+    if (ageBand == null) return _englishLessons;
+    return _englishLessons.where((l) => l.ageBand == ageBand).toList();
+  }
 
   KidProfile? get activeProfile {
     if (_profiles.isEmpty) return null;
@@ -50,6 +64,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     final data = await _storage.load();
+    try {
+      await contentDb.init();
+      _englishLessons = await contentDb.getEnglishLessons();
+    } catch (_) {
+      // Safe fallback if assets/SQLite fail to initialize
+    }
     _profiles = data.profiles;
     _activeProfileId = data.activeProfileId ??
         (_profiles.isNotEmpty ? _profiles.first.id : null);
@@ -110,7 +130,7 @@ class AppState extends ChangeNotifier {
     final profile = KidProfile.create(
       id: id,
       name: name.trim(),
-      age: age.clamp(5, 12),
+      age: age.clamp(3, 12),
       avatarId: avatarId,
     );
     _profiles = [..._profiles, profile];
@@ -138,7 +158,7 @@ class AppState extends ChangeNotifier {
       if (p.id != profileId) return p;
       return p.copyWith(
         name: name?.trim().isNotEmpty == true ? name!.trim() : p.name,
-        age: age?.clamp(5, 12) ?? p.age,
+        age: age?.clamp(3, 12) ?? p.age,
         avatarId: avatarId ?? p.avatarId,
       );
     }).toList();
@@ -175,6 +195,8 @@ class AppState extends ChangeNotifier {
     required int correctCount,
     required int totalQuestions,
     required int durationSeconds,
+    String? lessonId,
+    Iterable<String> seenQuestionIds = const [],
   }) async {
     final profile = activeProfile!;
     final now = DateTime.now();
@@ -253,6 +275,24 @@ class AppState extends ChangeNotifier {
     final newBestScores = Map<SkillType, int>.from(profile.bestGameScores)
       ..[skill] = isNewBest ? score : prevBest;
 
+    // Track English Lesson star completion if this session was a lesson
+    final updatedLessons = Map<String, int>.from(profile.completedLessons);
+    if (lessonId != null) {
+      final earnedStars = accuracy >= 0.9 ? 3 : (accuracy >= 0.65 ? 2 : 1);
+      final prevStars = updatedLessons[lessonId] ?? 0;
+      if (earnedStars > prevStars) {
+        updatedLessons[lessonId] = earnedStars;
+      }
+    }
+
+    // Record seen questions in SQLite so future rounds stay fresh
+    if (seenQuestionIds.isNotEmpty && contentDb.isReady) {
+      await contentDb.markQuestionsSeen(
+        profileId: profile.id,
+        questionIds: seenQuestionIds,
+      );
+    }
+
     // Badges evaluation
     final unlocked = Set<String>.from(profile.unlockedBadges);
     final newlyUnlockedIds = <String>[];
@@ -271,6 +311,7 @@ class AppState extends ChangeNotifier {
     if ((newSkillLevels[SkillType.reading] ?? 1) >= 3) grant('word_wizard');
     if ((newSkillLevels[SkillType.memory] ?? 1) >= 3) grant('memory_master');
     if ((newSkillLevels[SkillType.logic] ?? 1) >= 3) grant('logic_legend');
+    if (updatedLessons.length >= 3) grant('english_star');
 
     final record = GameSessionRecord(
       id: 'sess_${now.microsecondsSinceEpoch}',
@@ -298,6 +339,7 @@ class AppState extends ChangeNotifier {
       skillLevels: newSkillLevels,
       bestGameScores: newBestScores,
       unlockedBadges: unlocked.toList(),
+      completedLessons: updatedLessons,
       dailySprintDateKey: todayKey,
       completedDailySkills: prevCompletedDaily,
       recentSessions: updatedSessions,

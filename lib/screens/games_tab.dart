@@ -4,6 +4,7 @@ import '../models/skill_type.dart';
 import '../services/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/sprint_widgets.dart';
+import 'english_lesson_screen.dart';
 import 'game_play_screen.dart';
 
 class GamesTab extends StatefulWidget {
@@ -17,6 +18,7 @@ class GamesTab extends StatefulWidget {
 
 class _GamesTabState extends State<GamesTab> {
   SkillType? _filter;
+  bool _showAllAgeLessons = false;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class _GamesTabState extends State<GamesTab> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Tuned for ${profile.ageBand.title}s (${profile.ageBand.ageRange}) — pick any game to practice!',
+            'Tuned for ${profile.ageBand.title}s (${profile.ageBand.ageRange}) — pick any game or English lesson!',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 14),
@@ -66,7 +68,19 @@ class _GamesTabState extends State<GamesTab> {
           ),
           const SizedBox(height: 16),
 
-          // Rich Game Cards
+          // English Lessons Section (visible on All or Words filter)
+          if (_filter == null || _filter == SkillType.reading) ...[
+            _buildEnglishLessonsSection(context, profile),
+            const SizedBox(height: 20),
+          ],
+
+          // Brain Games Section
+          Text(
+            'Skill Games',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 12),
+
           ...skills.map((skill) {
             final best = profile.bestGameScores[skill] ?? 0;
             final level = profile.skillLevels[skill] ?? 1;
@@ -118,7 +132,8 @@ class _GamesTabState extends State<GamesTab> {
                                       vertical: 3,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: skill.primaryColor.withValues(alpha: 0.14),
+                                      color: skill.primaryColor
+                                          .withValues(alpha: 0.14),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
@@ -161,14 +176,16 @@ class _GamesTabState extends State<GamesTab> {
                         StatPill(
                           emoji: '🏅',
                           text: 'Best: $best',
-                          backgroundColor: AppColors.gold.withValues(alpha: 0.18),
+                          backgroundColor:
+                              AppColors.gold.withValues(alpha: 0.18),
                           textColor: AppColors.goldDark,
                         ),
                         const SizedBox(width: 8),
                         StatPill(
                           emoji: '⚡',
                           text: 'Skill: $skillScore',
-                          backgroundColor: skill.primaryColor.withValues(alpha: 0.14),
+                          backgroundColor:
+                              skill.primaryColor.withValues(alpha: 0.14),
                           textColor: skill.darkColor,
                         ),
                       ],
@@ -198,6 +215,169 @@ class _GamesTabState extends State<GamesTab> {
           }),
         ],
       ),
+    );
+  }
+
+  Widget _buildEnglishLessonsSection(BuildContext context, KidProfile profile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '📚 English Lessons',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            TextButton(
+              onPressed: () =>
+                  setState(() => _showAllAgeLessons = !_showAllAgeLessons),
+              child: Text(
+                _showAllAgeLessons
+                    ? 'My Age (${profile.ageBand.ageRange})'
+                    : 'Show All Ages (3–12)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Builder(
+          builder: (context) {
+            final lessons = widget.appState.englishLessonsFor(
+              _showAllAgeLessons ? null : profile.ageBand,
+            );
+            if (lessons.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: lessons.map((lesson) {
+                final stars = profile.completedLessons[lesson.id] ?? 0;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => EnglishLessonIntroScreen(
+                            appState: widget.appState,
+                            lesson: lesson,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: stars > 0
+                              ? lesson.color.withValues(alpha: 0.45)
+                              : AppColors.border,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 50,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: lesson.color.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              lesson.emoji,
+                              style: const TextStyle(fontSize: 26),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        lesson.title,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 15,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_showAllAgeLessons) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surfaceTint,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          lesson.ageBand.ageRange,
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.primaryDark,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  lesson.subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  stars > 0
+                                      ? '${'⭐' * stars} Completed • Tap to review'
+                                      : '${lesson.learnCards.length} Tips + ${lesson.questionCount} Questions',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: stars > 0
+                                        ? AppColors.goldDark
+                                        : lesson.color,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.play_circle_fill_rounded,
+                            color: lesson.color,
+                            size: 32,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
     );
   }
 }

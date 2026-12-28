@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../models/english_lesson.dart';
 import '../models/skill_type.dart';
 import '../services/app_state.dart';
 import '../theme/app_theme.dart';
@@ -10,12 +11,14 @@ class GameResultScreen extends StatelessWidget {
   final AppState appState;
   final SessionOutcome outcome;
   final bool fromDailySprint;
+  final EnglishLesson? englishLesson;
 
   const GameResultScreen({
     super.key,
     required this.appState,
     required this.outcome,
     required this.fromDailySprint,
+    this.englishLesson,
   });
 
   @override
@@ -35,9 +38,11 @@ class GameResultScreen extends StatelessWidget {
 
     final sparkyMessage = outcome.completedDailySprintNow
         ? 'WOAH! You finished your entire Daily Sprint and earned +100 Bonus XP!'
-        : record.stars == 3
-            ? 'Your brain was on fire in ${skill.gameTitle}!'
-            : 'Every round makes your brain stronger. Keep sprinting!';
+        : englishLesson != null
+            ? 'Awesome work finishing "${englishLesson!.title}"!'
+            : record.stars == 3
+                ? 'Your brain was on fire in ${skill.gameTitle}!'
+                : 'Every round makes your brain stronger. Keep sprinting!';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -367,13 +372,16 @@ class GameResultScreen extends StatelessWidget {
                             appState: appState,
                             skill: skill,
                             fromDailySprint: fromDailySprint,
+                            englishLesson: englishLesson,
                           ),
                         ),
                       );
                     },
                     icon: const Icon(Icons.replay_rounded),
                     label: Text(
-                      'Play ${skill.gameTitle} Again',
+                      englishLesson != null
+                          ? 'Practice Lesson Again'
+                          : 'Play ${skill.gameTitle} Again',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),

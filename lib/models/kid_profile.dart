@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'skill_type.dart';
 
 enum AgeBand {
+  sprout, // 3-4
   explorer, // 5-6
   adventurer, // 7-9
   champion, // 10-12
@@ -9,27 +10,42 @@ enum AgeBand {
 
 extension AgeBandMeta on AgeBand {
   String get title => switch (this) {
+        AgeBand.sprout => 'Little Sprout',
         AgeBand.explorer => 'Explorer',
         AgeBand.adventurer => 'Adventurer',
         AgeBand.champion => 'Champion',
       };
 
   String get ageRange => switch (this) {
+        AgeBand.sprout => 'Ages 3–4',
         AgeBand.explorer => 'Ages 5–6',
         AgeBand.adventurer => 'Ages 7–9',
         AgeBand.champion => 'Ages 10–12',
       };
 
   String get description => switch (this) {
-        AgeBand.explorer => 'Visual counting, simple words, 3×3 memory & shape patterns',
-        AgeBand.adventurer => 'Mental math, spelling & vocab, 4×4 memory & number logic',
-        AgeBand.champion => 'Speed arithmetic, rich vocab, 5×5 memory & tricky sequences',
+        AgeBand.sprout =>
+          'ABCs, animal sounds, counting 1–5, 2×2 memory & color patterns',
+        AgeBand.explorer =>
+          'Phonics & sight words, visual sums, 3×3 memory & shape patterns',
+        AgeBand.adventurer =>
+          'Grammar, reading & vocab, mental math, 4×4 memory & number logic',
+        AgeBand.champion =>
+          'Advanced vocab & inference, speed math, 5×5 memory & tricky sequences',
       };
 
   static AgeBand fromAge(int age) {
+    if (age <= 4) return AgeBand.sprout;
     if (age <= 6) return AgeBand.explorer;
     if (age <= 9) return AgeBand.adventurer;
     return AgeBand.champion;
+  }
+
+  static AgeBand fromName(String name) {
+    return AgeBand.values.firstWhere(
+      (b) => b.name == name,
+      orElse: () => AgeBand.explorer,
+    );
   }
 }
 
@@ -134,6 +150,13 @@ class BadgeDefinition {
       emoji: '🧩',
       color: Color(0xFF10B981),
     ),
+    BadgeDefinition(
+      id: 'english_star',
+      title: 'English Star',
+      description: 'Complete 3 English Lessons.',
+      emoji: '📚',
+      color: Color(0xFF0284C7),
+    ),
   ];
 
   static BadgeDefinition byId(String id) {
@@ -210,6 +233,7 @@ class KidProfile {
   final Map<SkillType, int> skillLevels; // 1..10
   final Map<SkillType, int> bestGameScores;
   final List<String> unlockedBadges;
+  final Map<String, int> completedLessons; // lessonId -> best stars (1..3)
   final String? dailySprintDateKey;
   final List<SkillType> completedDailySkills;
   final List<GameSessionRecord> recentSessions;
@@ -227,6 +251,7 @@ class KidProfile {
     required this.skillLevels,
     required this.bestGameScores,
     this.unlockedBadges = const [],
+    this.completedLessons = const {},
     this.dailySprintDateKey,
     this.completedDailySkills = const [],
     this.recentSessions = const [],
@@ -239,6 +264,7 @@ class KidProfile {
     required String avatarId,
   }) {
     final baseScore = switch (AgeBandMeta.fromAge(age)) {
+      AgeBand.sprout => 160,
       AgeBand.explorer => 200,
       AgeBand.adventurer => 250,
       AgeBand.champion => 300,
@@ -301,6 +327,7 @@ class KidProfile {
     Map<SkillType, int>? skillLevels,
     Map<SkillType, int>? bestGameScores,
     List<String>? unlockedBadges,
+    Map<String, int>? completedLessons,
     String? dailySprintDateKey,
     List<SkillType>? completedDailySkills,
     List<GameSessionRecord>? recentSessions,
@@ -318,6 +345,7 @@ class KidProfile {
       skillLevels: skillLevels ?? this.skillLevels,
       bestGameScores: bestGameScores ?? this.bestGameScores,
       unlockedBadges: unlockedBadges ?? this.unlockedBadges,
+      completedLessons: completedLessons ?? this.completedLessons,
       dailySprintDateKey: dailySprintDateKey ?? this.dailySprintDateKey,
       completedDailySkills: completedDailySkills ?? this.completedDailySkills,
       recentSessions: recentSessions ?? this.recentSessions,
@@ -343,6 +371,7 @@ class KidProfile {
           for (final e in bestGameScores.entries) e.key.id: e.value,
         },
         'unlockedBadges': unlockedBadges,
+        'completedLessons': completedLessons,
         'dailySprintDateKey': dailySprintDateKey,
         'completedDailySkills': completedDailySkills.map((s) => s.id).toList(),
         'recentSessions': recentSessions.map((r) => r.toJson()).toList(),
@@ -362,10 +391,19 @@ class KidProfile {
       return result;
     }
 
+    final parsedLessons = <String, int>{};
+    if (json['completedLessons'] is Map) {
+      for (final entry in (json['completedLessons'] as Map).entries) {
+        if (entry.value is int) {
+          parsedLessons[entry.key.toString()] = entry.value as int;
+        }
+      }
+    }
+
     return KidProfile(
       id: json['id'] as String? ?? 'kid_1',
       name: json['name'] as String? ?? 'Explorer',
-      age: (json['age'] as int? ?? 8).clamp(5, 12),
+      age: (json['age'] as int? ?? 8).clamp(3, 12),
       avatarId: json['avatarId'] as String? ?? 'fox',
       xp: json['xp'] as int? ?? 0,
       streakDays: json['streakDays'] as int? ?? 0,
@@ -381,6 +419,7 @@ class KidProfile {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
+      completedLessons: parsedLessons,
       dailySprintDateKey: json['dailySprintDateKey'] as String?,
       completedDailySkills: (json['completedDailySkills'] as List<dynamic>?)
               ?.map((e) => SkillTypeMeta.fromId(e.toString()))

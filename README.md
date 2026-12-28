@@ -1,27 +1,29 @@
 # MindSprint Kids
 
-**MindSprint** is an offline-first, Elevate-inspired daily brain-training Flutter app built for kids aged **5–12**. It combines bite-sized daily workouts, adaptive multi-age difficulty, a friendly animated mascot (**Sparky**), streaks, badges, sibling profiles, and a math-gated Parent Summary.
+**MindSprint** is an offline-first, Elevate-inspired daily brain-training Flutter app built for kids aged **3–12**. It combines bite-sized daily workouts, adaptive multi-age difficulty, 12 guided **English Lessons**, an SQLite question bank with anti-repeat tracking, a friendly animated mascot (**Sparky**), streaks, badges, sibling profiles, and a math-gated Parent Summary.
 
 ---
 
 ## Key Features
 
-- **Adaptive Multi-Age Difficulty (Ages 5–12)**: Automatically tunes challenges across three tracks (**Explorer 5–6**, **Adventurer 7–9**, **Champion 10–12**) plus dynamic per-skill mastery levels (1–10).
+- **Adaptive Multi-Age Difficulty (Ages 3–12)**: Automatically tunes challenges across four tracks (**Little Sprout 3–4**, **Explorer 5–6**, **Adventurer 7–9**, **Champion 10–12**) plus dynamic per-skill mastery levels (1–10).
+- **12 Structured English Lessons (SQLite-Backed)**: Guided Sparky teaching cards + practice quizzes covering ABC phonics, animal sounds, colors, word families, sight words & opposites, simple sentences (`a/an/is/are`), grammar, homophones, mini reading stories, Greek/Latin roots, figurative language, and reading inference.
 - **4 Brain-Training Mini-Games**:
-  - **Rocket Math** (Math & Numbers)
-  - **Word Spark** (Reading, Vocabulary & Word Builder)
-  - **Memory Matrix** (Visual Memory & Focus)
-  - **Pattern Lab** (Logic, Sequences & Reasoning)
-- **Daily Sprint & Motivation**: 3 curated games each day, +100 bonus XP upon daily completion, MindSprint Score (100–1000), 7-day activity streak strip, and 8 unlockable trophies/badges.
-- **Offline Multi-Kid Profiles**: Create and switch between sibling profiles stored privately on-device via `shared_preferences`.
-- **Parent Summary Hub**: Kid-proof multiplication gate protecting accuracy snapshots, strongest/focus skill insights, recent session logs, adaptive age controls, and profile management.
+  - **Rocket Math** (Math & Numbers — emoji counting from age 3 up to algebra sparks at age 12)
+  - **Word Spark** (Reading, Vocabulary & Word Builder letter tiles)
+  - **Memory Matrix** (Visual Memory & Focus — 2×2 grids for toddlers up to 5×5 grids for champions)
+  - **Pattern Lab** (Logic, Sequences, Odd-One-Out & Analogies)
+- **SQLite Content Bank + Anti-Repeat Tracking**: 188 curated questions & 12 lessons seeded from JSON into on-device SQLite (`mindsprint_content.db`), prioritizing unseen questions per child before cycling.
+- **Daily Sprint & Motivation**: 3 curated games each day, +100 bonus XP upon daily completion, MindSprint Score (100–1000), 7-day activity streak strip, and 9 unlockable trophies/badges.
+- **Offline Multi-Kid Profiles & Parent Summary**: Sibling profiles saved on-device plus a math-gated Parent Hub showing accuracy, English lesson progress, and adaptive age controls.
 
 ---
 
 ## Download Android APK
 
-A ready-to-install universal Android APK (v1.0.0) is included in this repository:
-- [`releases/mindsprint-v1.0.0.apk`](releases/mindsprint-v1.0.0.apk) (~48 MB)
+Ready-to-install universal Android APKs are included in this repository:
+- [`releases/mindsprint-v1.1.0.apk`](releases/mindsprint-v1.1.0.apk) (Latest — Ages 3–12, SQLite bank, 12 English Lessons)
+- [`releases/mindsprint-v1.0.0.apk`](releases/mindsprint-v1.0.0.apk) (Initial release)
 
 ---
 

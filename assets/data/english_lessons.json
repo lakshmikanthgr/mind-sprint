@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "eng_sprout_abc",
+      "ageBand": "sprout",
+      "orderIndex": 1,
+      "title": "ABC Letter Friends",
+      "subtitle": "Meet letters A to Z with fun pictures!",
+      "emoji": "🔤",
+      "colorHex": "#0EA5E9",
+      "learnCards": [
+        { "emoji": "🍎", "title": "A is for Apple", "detail": "A makes the /a/ sound like Apple and Ant!" },
+        { "emoji": "⚽", "title": "B is for Ball", "detail": "B makes the /b/ sound like Ball and Bear!" },
+        { "emoji": "🐱", "title": "C is for Cat", "detail": "C makes the /k/ sound like Cat and Car!" }
+      ],
+      "questions": [
+        { "id": "ls_s1_1", "badge": "ABC Phonics", "prompt": "Which picture starts with the letter A?", "visualHeader": "🅰️  A", "options": ["🍎 Apple", "🐶 Dog", "🚌 Bus", "🐟 Fish"], "explanation": "Apple starts with A!" },
+        { "id": "ls_s1_2", "badge": "ABC Phonics", "prompt": "Which picture starts with the letter B?", "visualHeader": "🅱️  B", "options": ["⚽ Ball", "🐱 Cat", "🌞 Sun", "🐸 Frog"], "explanation": "Ball starts with B!" },
+        { "id": "ls_s1_3", "badge": "ABC Phonics", "prompt": "What letter does CAT start with?", "visualHeader": "🐱  _AT", "options": ["C", "D", "M", "S"], "explanation": "C is for Cat!" },
+        { "id": "ls_s1_4", "badge": "ABC Phonics", "prompt": "Which picture starts with the letter D?", "visualHeader": "🔤  D", "options": ["🦆 Duck", "🍌 Banana", "⭐ Star", "🎩 Hat"], "explanation": "Duck starts with D!" },
+        { "id": "ls_s1_5", "badge": "ABC Phonics", "prompt": "What letter does SUN start with?", "visualHeader": "☀️  _UN", "options": ["S", "B", "P", "T"], "explanation": "S is for Sun!" },
+        { "id": "ls_s1_6", "badge": "ABC Phonics", "prompt": "Which picture starts with the letter M?", "visualHeader": "🔤  M", "options": ["🌙 Moon", "🐷 Pig", "🚗 Car", "🎈 Balloon"], "explanation": "Moon starts with M!" },
+        { "id": "ls_s1_7", "badge": "ABC Phonics", "prompt": "What letter does FISH start with?", "visualHeader": "🐟  _ISH", "options": ["F", "L", "R", "N"], "explanation": "F is for Fish!" }
+      ]
+    },
+    {
+      "id": "eng_sprout_animals",
+      "ageBand": "sprout",
+      "orderIndex": 2,
+      "title": "Animals & Sounds",
+      "subtitle": "Match cute animals with their names and sounds!",
+      "emoji": "🐾",
+      "colorHex": "#10B981",
+      "learnCards": [
+        { "emoji": "🐄", "title": "Cow says MOO", "detail": "Cows live on a farm and give us milk!" },
+        { "emoji": "🦆", "title": "Duck says QUACK", "detail": "Ducks love to splash and swim in ponds!" },
+        { "emoji": "🦁", "title": "Lion says ROAR", "detail": "Lions have big fluffy manes and loud roars!" }
+      ],
+      "questions": [
+        { "id": "ls_s2_1", "badge": "Animal Sounds", "prompt": "Which animal says MOO?", "visualHeader": "🔊  MOO!", "options": ["🐄 Cow", "🐶 Dog", "🐸 Frog", "🐦 Bird"], "explanation": "A Cow says MOO!" },
+        { "id": "ls_s2_2", "badge": "Animal Sounds", "prompt": "Which animal says QUACK?", "visualHeader": "🔊  QUACK!", "options": ["🦆 Duck", "🐱 Cat", "🐘 Elephant", "🐻 Bear"], "explanation": "A Duck says QUACK!" },
+        { "id": "ls_s2_3", "badge": "Animal Sounds", "prompt": "Which animal says MEOW?", "visualHeader": "🔊  MEOW!", "options": ["🐱 Cat", "🐷 Pig", "🦁 Lion", "🐟 Fish"], "explanation": "A Cat says MEOW!" },
+        { "id": "ls_s2_4", "badge": "Animal Sounds", "prompt": "Which animal says WOOF?", "visualHeader": "🔊  WOOF!", "options": ["🐶 Dog", "🐑 Sheep", "🐝 Bee", "🐢 Turtle"], "explanation": "A Dog says WOOF!" },
+        { "id": "ls_s2_5", "badge": "Animal Sounds", "prompt": "Which animal says RIBBIT?", "visualHeader": "🔊  RIBBIT!", "options": ["🐸 Frog", "🐴 Horse", "🐒 Monkey", "🐧 Penguin"], "explanation": "A Frog hops and says RIBBIT!" },
+        { "id": "ls_s2_6", "badge": "Animal Sounds", "prompt": "Which animal says ROAR?", "visualHeader": "🔊  ROAR!", "options": ["🦁 Lion", "🐰 Rabbit", "🐥 Chick", "🐭 Mouse"], "explanation": "A Lion says ROAR!" },
+        { "id": "ls_s2_7", "badge": "Animal Sounds", "prompt": "Which insect goes BUZZ?", "visualHeader": "🔊  BUZZ!", "options": ["🐝 Bee", "🐳 Whale", "🦊 Fox", "🦉 Owl"], "explanation": "A Bee flies and goes BUZZ!" }
+      ]
+    },
+    {
+      "id": "eng_sprout_everyday",
+      "ageBand": "sprout",
+      "orderIndex": 3,
+      "title": "Colors & Everyday Words",
+      "subtitle": "Learn colors, food, and things all around you!",
+      "emoji": "🌈",
+      "colorHex": "#8B5CF6",
+      "learnCards": [
+        { "emoji": "🔴", "title": "Bright Colors", "detail": "Apples are RED, bananas are YELLOW, and the sky is BLUE!" },
+        { "emoji": "🌧️", "title": "Rainy Day", "detail": "When it rains, we open an UMBRELLA to stay dry!" },
+        { "emoji": "🛏️", "title": "Bedtime Words", "detail": "At night we see the MOON and sleep in a cozy BED!" }
+      ],
+      "questions": [
+        { "id": "ls_s3_1", "badge": "Color Words", "prompt": "What color is a ripe BANANA?", "visualHeader": "🍌", "options": ["🟡 Yellow", "🔵 Blue", "🟣 Purple", "⚫ Black"], "explanation": "Bananas are bright Yellow!" },
+        { "id": "ls_s3_2", "badge": "Color Words", "prompt": "What color is fresh GRASS?", "visualHeader": "🌿", "options": ["🟢 Green", "🔴 Red", "🟠 Orange", "⚪ White"], "explanation": "Grass is Green!" },
+        { "id": "ls_s3_3", "badge": "Everyday Words", "prompt": "What do we use when it RAINS?", "visualHeader": "🌧️  ➡️  ?", "options": ["☂️ Umbrella", "🍦 Ice Cream", "⚽ Ball", "✏️ Pencil"], "explanation": "An Umbrella keeps us dry in the rain!" },
+        { "id": "ls_s3_4", "badge": "Everyday Words", "prompt": "What do you wear on your HEAD?", "visualHeader": "👦  ⬆️", "options": ["🎩 Hat", "👟 Shoe", "🧤 Glove", "🧦 Sock"], "explanation": "You wear a Hat on your head!" },
+        { "id": "ls_s3_5", "badge": "Everyday Words", "prompt": "Which word matches this picture?", "visualHeader": "🚌", "options": ["BUS", "CUP", "BED", "KEY"], "explanation": "🚌 is a BUS!" },
+        { "id": "ls_s3_6", "badge": "Everyday Words", "prompt": "What do we use to BRUSH our teeth?", "visualHeader": "😁  ✨", "options": ["🪥 Toothbrush", "🥄 Spoon", "📚 Book", "🔑 Key"], "explanation": "We brush our teeth with a Toothbrush!" }
+      ]
+    },
+    {
+      "id": "eng_explorer_phonics",
+      "ageBand": "explorer",
+      "orderIndex": 1,
+      "title": "Phonics & Word Families",
+      "subtitle": "Rhyming families, vowels, and beginning blends!",
+      "emoji": "🎵",
+      "colorHex": "#0EA5E9",
+      "learnCards": [
+        { "emoji": "🐱", "title": "The -AT Family", "detail": "CAT, HAT, BAT, and MAT all share the same -AT ending!" },
+        { "emoji": "🐸", "title": "Beginning Blends", "detail": "Two letters team up: FR in Frog, ST in Star, SH in Ship!" },
+        { "emoji": "🅰️", "title": "5 Super Vowels", "detail": "A, E, I, O, and U are the five vowels in every word!" }
+      ],
+      "questions": [
+        { "id": "ls_e1_1", "badge": "Word Family", "prompt": "Which word belongs to the -OG family?", "visualHeader": "🐶 DOG • 🐸 ?", "options": ["FROG", "CAT", "SUN", "CAKE"], "explanation": "DOG and FROG both end in -OG!" },
+        { "id": "ls_e1_2", "badge": "Rhyme Time", "prompt": "Which word rhymes with STAR?", "visualHeader": "⭐  STAR", "options": ["CAR", "MOON", "BOOK", "FISH"], "explanation": "STAR and CAR rhyme with -AR!" },
+        { "id": "ls_e1_3", "badge": "Letter Blends", "prompt": "Which word starts with the SH sound?", "visualHeader": "🔤  SH__", "options": ["🚢 SHIP", "🚗 CAR", "🌳 TREE", "🏠 HOUSE"], "explanation": "SHIP starts with SH!" },
+        { "id": "ls_e1_4", "badge": "Super Vowels", "prompt": "Which letter is a VOWEL?", "visualHeader": "A  E  I  O  U", "options": ["E", "B", "T", "K"], "explanation": "E is one of the 5 vowels (A, E, I, O, U)!" },
+        { "id": "ls_e1_5", "badge": "Missing Vowel", "prompt": "Pick the missing vowel: S _ N", "visualHeader": "☀️  S _ N", "options": ["U", "A", "E", "I"], "explanation": "S-U-N spells SUN!" },
+        { "id": "ls_e1_6", "badge": "Rhyme Time", "prompt": "Which word rhymes with CAKE?", "visualHeader": "🎂  CAKE", "options": ["SNAKE", "MILK", "FROG", "DRUM"], "explanation": "CAKE and SNAKE both end in -AKE!" },
+        { "id": "ls_e1_7", "badge": "Letter Blends", "prompt": "Which word starts with CH?", "visualHeader": "🔤  CH__", "options": ["🧀 CHEESE", "🍎 APPLE", "🐯 TIGER", "🪁 KITE"], "explanation": "CHEESE starts with CH!" }
+      ]
+    },
+    {
+      "id": "eng_explorer_opposites",
+      "ageBand": "explorer",
+      "orderIndex": 2,
+      "title": "Sight Words & Opposites",
+      "subtitle": "Build reading speed with everyday opposites!",
+      "emoji": "🔄",
+      "colorHex": "#FF6B6B",
+      "learnCards": [
+        { "emoji": "🐘", "title": "Big vs. Small", "detail": "An elephant is BIG, while a little ant is SMALL!" },
+        { "emoji": "🌞", "title": "Day vs. Night", "detail": "The sun shines in the DAY, and stars twinkle at NIGHT!" },
+        { "emoji": "🐢", "title": "Fast vs. Slow", "detail": "A race car goes FAST, and a turtle walks SLOW!" }
+      ],
+      "questions": [
+        { "id": "ls_e2_1", "badge": "Opposites", "prompt": "What is the opposite of BIG?", "visualHeader": "🐘  ↔️  🐜", "options": ["SMALL", "TALL", "LOUD", "ROUND"], "explanation": "SMALL is the opposite of BIG!" },
+        { "id": "ls_e2_2", "badge": "Opposites", "prompt": "What is the opposite of HAPPY?", "visualHeader": "😊  ↔️  ?", "options": ["SAD", "FAST", "WARM", "BLUE"], "explanation": "SAD is the opposite of HAPPY!" },
+        { "id": "ls_e2_3", "badge": "Opposites", "prompt": "What is the opposite of UP?", "visualHeader": "⬆️  ↔️  ?", "options": ["DOWN", "OVER", "NEAR", "OPEN"], "explanation": "DOWN is the opposite of UP!" },
+        { "id": "ls_e2_4", "badge": "Opposites", "prompt": "What is the opposite of FAST?", "visualHeader": "🐆  ↔️  🐢", "options": ["SLOW", "HIGH", "SOFT", "WET"], "explanation": "SLOW is the opposite of FAST!" },
+        { "id": "ls_e2_5", "badge": "Opposites", "prompt": "What is the opposite of OPEN?", "visualHeader": "🚪  ↔️  ?", "options": ["CLOSED", "CLEAN", "DARK", "EMPTY"], "explanation": "CLOSED is the opposite of OPEN!" },
+        { "id": "ls_e2_6", "badge": "Opposites", "prompt": "What is the opposite of FULL?", "visualHeader": "🥛  ↔️  ?", "options": ["EMPTY", "HEAVY", "SWEET", "BRIGHT"], "explanation": "EMPTY is the opposite of FULL!" },
+        { "id": "ls_e2_7", "badge": "Opposites", "prompt": "What is the opposite of WET?", "visualHeader": "💧  ↔️  ?", "options": ["DRY", "COLD", "LONG", "NEW"], "explanation": "DRY is the opposite of WET!" }
+      ]
+    },
+    {
+      "id": "eng_explorer_sentences",
+      "ageBand": "explorer",
+      "orderIndex": 3,
+      "title": "Simple Sentences & A / An",
+      "subtitle": "Put words together cleanly with a, an, is, and are!",
+      "emoji": "✏️",
+      "colorHex": "#10B981",
+      "learnCards": [
+        { "emoji": "🍎", "title": "Use AN before vowels", "detail": "Say AN apple, AN owl, AN umbrella (A, E, I, O, U sounds)!" },
+        { "emoji": "🐶", "title": "Use A before consonants", "detail": "Say A dog, A book, A yellow bus!" },
+        { "emoji": "👯", "title": "IS (one) vs. ARE (many)", "detail": "One cat IS cute. Two cats ARE playful!" }
+      ],
+      "questions": [
+        { "id": "ls_e3_1", "badge": "A or An", "prompt": "I ate ___ red apple for lunch.", "visualHeader": "🍎  a / an", "options": ["a", "an", "are", "were"], "explanation": "Use 'a' because 'red' starts with the consonant R!" },
+        { "id": "ls_e3_2", "badge": "A or An", "prompt": "Look! There is ___ owl in the tree.", "visualHeader": "🦉  a / an", "options": ["an", "a", "the two", "are"], "explanation": "Use 'an' before 'owl' because O is a vowel sound!" },
+        { "id": "ls_e3_3", "badge": "Is or Are", "prompt": "The three puppies ___ playing in the yard.", "visualHeader": "🐶🐶🐶", "options": ["are", "is", "am", "was"], "explanation": "Use 'are' when talking about more than one puppy!" },
+        { "id": "ls_e3_4", "badge": "Is or Are", "prompt": "My favorite toy ___ a blue rocket.", "visualHeader": "🚀  One toy", "options": ["is", "are", "am", "were"], "explanation": "Use 'is' for a single thing (one toy)!" },
+        { "id": "ls_e3_5", "badge": "Action Word", "prompt": "Which word is an ACTION word (something you do)?", "visualHeader": "🏃  Action", "options": ["JUMP", "TABLE", "CLOUD", "SHOE"], "explanation": "JUMP is an action word (a verb)!" },
+        { "id": "ls_e3_6", "badge": "A or An", "prompt": "She packed ___ umbrella in her bag.", "visualHeader": "☂️  a / an", "options": ["an", "a", "is", "are"], "explanation": "Use 'an' before 'umbrella' because it starts with a vowel sound!" }
+      ]
+    },
+    {
+      "id": "eng_adventurer_grammar",
+      "ageBand": "adventurer",
+      "orderIndex": 1,
+      "title": "Nouns, Verbs & Adjectives",
+      "subtitle": "Master the building blocks of great sentences!",
+      "emoji": "🧱",
+      "colorHex": "#0EA5E9",
+      "learnCards": [
+        { "emoji": "🏰", "title": "Nouns Name Things", "detail": "A NOUN is a person, place, animal, or thing (pilot, park, castle)." },
+        { "emoji": "⚡", "title": "Verbs Show Action", "detail": "A VERB tells what happens (sprint, build, giggle, discover)." },
+        { "emoji": "✨", "title": "Adjectives Describe", "detail": "An ADJECTIVE describes a noun (sparkly, brave, giant, cozy)." }
+      ],
+      "questions": [
+        { "id": "ls_a1_1", "badge": "Parts of Speech", "prompt": "In 'The BRAVE knight saved the village', what is BRAVE?", "visualHeader": "🛡️  BRAVE", "options": ["Adjective", "Verb", "Noun", "Pronoun"], "explanation": "BRAVE describes the knight, so it is an adjective!" },
+        { "id": "ls_a1_2", "badge": "Parts of Speech", "prompt": "Which word in 'Dolphins SWIM quickly' is the VERB?", "visualHeader": "🐬  Action", "options": ["swim", "dolphins", "quickly", "the"], "explanation": "'swim' is the action being performed, so it's the verb!" },
+        { "id": "ls_a1_3", "badge": "Past Tense", "prompt": "Yesterday, Maya ___ a tall tower out of blocks.", "visualHeader": "🧱  Past Tense", "options": ["built", "builded", "builds", "building"], "explanation": "The irregular past tense of 'build' is 'built'!" },
+        { "id": "ls_a1_4", "badge": "Plurals", "prompt": "What is the correct plural of FOX?", "visualHeader": "🦊  1 Fox → 2 ?", "options": ["foxes", "foxs", "foxies", "foxe"], "explanation": "Words ending in -x add -es: fox → foxes!" },
+        { "id": "ls_a1_5", "badge": "Plurals", "prompt": "What is the plural of CHILD?", "visualHeader": "🧒  1 Child → 3 ?", "options": ["children", "childs", "childes", "childrens"], "explanation": "Child has an irregular plural: children!" },
+        { "id": "ls_a1_6", "badge": "Parts of Speech", "prompt": "Which word is a NOUN?", "visualHeader": "📦  Noun", "options": ["telescope", "sparkly", "whispered", "swiftly"], "explanation": "A telescope is a thing, making it a noun!" },
+        { "id": "ls_a1_7", "badge": "Past Tense", "prompt": "Last summer, we ___ to the mountains.", "visualHeader": "⛰️  Past Tense", "options": ["went", "goed", "going", "goes"], "explanation": "The past tense of 'go' is 'went'!" }
+      ]
+    },
+    {
+      "id": "eng_adventurer_homophones",
+      "ageBand": "adventurer",
+      "orderIndex": 2,
+      "title": "Tricky Sound-Alikes & Vocab",
+      "subtitle": "Conquer their/there, to/two/too, and vivid words!",
+      "emoji": "🎭",
+      "colorHex": "#8B5CF6",
+      "learnCards": [
+        { "emoji": "👉", "title": "There vs. Their", "detail": "THERE is a place (over there). THEIR shows ownership (their dog)." },
+        { "emoji": "✌️", "title": "To, Two, Too", "detail": "TWO is the number 2. TOO means 'also' or 'extra' (too hot!)." },
+        { "emoji": "💡", "title": "Vivid Synonyms", "detail": "Swap plain words for colorful ones: 'very big' → ENORMOUS!" }
+      ],
+      "questions": [
+        { "id": "ls_a2_1", "badge": "Homophones", "prompt": "The kids packed ___ backpacks for the field trip.", "visualHeader": "🎒  their / there", "options": ["their", "there", "they're", "theirs"], "explanation": "Use 'their' because the backpacks belong to the kids!" },
+        { "id": "ls_a2_2", "badge": "Homophones", "prompt": "Can I come to the park ___?", "visualHeader": "🌳  to / two / too", "options": ["too", "two", "to", "tow"], "explanation": "Use 'too' when it means 'also'!" },
+        { "id": "ls_a2_3", "badge": "Homophones", "prompt": "Look over ___! A rainbow just appeared.", "visualHeader": "🌈  there / their", "options": ["there", "their", "they're", "theirs"], "explanation": "'There' points to a place (notice 'here' inside 'there')!" },
+        { "id": "ls_a2_4", "badge": "Vivid Vocab", "prompt": "Which word is a stronger synonym for VERY TIRED?", "visualHeader": "😴  Upgrade!", "options": ["exhausted", "excited", "cheerful", "freezing"], "explanation": "Exhausted means completely out of energy!" },
+        { "id": "ls_a2_5", "badge": "Homophones", "prompt": "The pirate found a treasure chest by the ___.", "visualHeader": "🌊  sea / see", "options": ["sea", "see", "saw", "seed"], "explanation": "'Sea' is the ocean; 'see' is what you do with your eyes!" },
+        { "id": "ls_a2_6", "badge": "Contractions", "prompt": "What two words make the contraction DON'T?", "visualHeader": "✂️  don't", "options": ["do not", "did not", "does not", "do nothing"], "explanation": "The apostrophe replaces the 'o' in 'do not'!" }
+      ]
+    },
+    {
+      "id": "eng_adventurer_reading",
+      "ageBand": "adventurer",
+      "orderIndex": 3,
+      "title": "Mini Story Detective",
+      "subtitle": "Read short stories and spot the clever clues!",
+      "emoji": "🔎",
+      "colorHex": "#10B981",
+      "learnCards": [
+        { "emoji": "📖", "title": "Read for Clues", "detail": "Every short story hides clues about WHO, WHERE, and WHY!" },
+        { "emoji": "🕵️", "title": "Spot Feelings", "detail": "If someone smiles and jumps up and down, they feel EXCITED!" },
+        { "emoji": "🌟", "title": "Main Idea", "detail": "Ask yourself: What is the whole story mostly about?" }
+      ],
+      "questions": [
+        { "id": "ls_a3_1", "badge": "Mini Story", "prompt": "Leo grabbed his helmet and pumped air into the flat tire. What is Leo about to ride?", "visualHeader": "📖  Story Clue", "options": ["A bicycle", "A sailboat", "A train", "A horse"], "explanation": "A helmet and a pumped tire are clues for riding a bicycle!" },
+        { "id": "ls_a3_2", "badge": "Mini Story", "prompt": "Sora's lemonade stand sold every cup by noon, so she cheered and counted her coins. How did Sora feel?", "visualHeader": "🍋  Story Clue", "options": ["Proud & happy", "Confused", "Bored", "Frightened"], "explanation": "Cheering after selling every cup shows she felt proud and happy!" },
+        { "id": "ls_a3_3", "badge": "Mini Story", "prompt": "Dark clouds rolled in and thunder rumbled. The campers zipped their tent shut. Why did they close the tent?", "visualHeader": "⛺  Cause & Effect", "options": ["A storm was starting", "It was breakfast time", "They saw a deer", "They lost a map"], "explanation": "Dark clouds and thunder mean a rainstorm was about to start!" },
+        { "id": "ls_a3_4", "badge": "Mini Story", "prompt": "Every morning, Chef Nina kneads dough, adds tomato sauce, and slides pies into a hot oven. What does Nina make?", "visualHeader": "👩‍🍳  Story Clue", "options": ["Pizza", "Ice cream", "Soup", "Salads"], "explanation": "Dough, tomato sauce, and a hot oven point right to pizza!" },
+        { "id": "ls_a3_5", "badge": "Mini Story", "prompt": "Ben practiced piano for 15 minutes every single day. By June, he played the whole song without peeking. What helped Ben succeed?", "visualHeader": "🎹  Main Idea", "options": ["Daily practice", "Buying a new bench", "Skipping lessons", "Playing loudly"], "explanation": "Practicing a little bit every single day helped Ben master the song!" },
+        { "id": "ls_a3_6", "badge": "Mini Story", "prompt": "The library sign said 'Shhh! Voices off.' Mia tiptoed to the dinosaur shelf. Why did Mia tiptoe?", "visualHeader": "📚  Story Clue", "options": ["To stay quiet for readers", "Her shoe was untied", "The floor was wet", "She was racing"], "explanation": "Mia tiptoed to respect the quiet library rule!" }
+      ]
+    },
+    {
+      "id": "eng_champion_roots",
+      "ageBand": "champion",
+      "orderIndex": 1,
+      "title": "Prefixes, Suffixes & Roots",
+      "subtitle": "Decode big words by breaking them into pieces!",
+      "emoji": "🧬",
+      "colorHex": "#0EA5E9",
+      "learnCards": [
+        { "emoji": "⏪", "title": "Prefixes Change Meaning", "detail": "RE- means 'again' (rebuild), PRE- means 'before' (preview), UN- means 'not' (unfair)." },
+        { "emoji": "🔭", "title": "Greek & Latin Roots", "detail": "TELE = far (telescope), BIO = life (biology), AQUA = water (aquarium)." },
+        { "emoji": "🏷️", "title": "Suffixes End Words", "detail": "-LESS means 'without' (fearless), -FUL means 'full of' (hopeful)." }
+      ],
+      "questions": [
+        { "id": "ls_c1_1", "badge": "Prefixes", "prompt": "What does the prefix PRE- mean in PREVIEW and PREDICT?", "visualHeader": "🧩  PRE-", "options": ["Before", "After", "Opposite", "Under"], "explanation": "PRE- means before—a preview lets you see something before release!" },
+        { "id": "ls_c1_2", "badge": "Word Roots", "prompt": "The Greek root BIO- in BIOLOGY and BIOGRAPHY means:", "visualHeader": "🌿  BIO-", "options": ["Life", "Sound", "Light", "Earth"], "explanation": "BIO means life—biology is the study of living things!" },
+        { "id": "ls_c1_3", "badge": "Suffixes", "prompt": "Which word means 'without any fear'?", "visualHeader": "🛡️  -LESS", "options": ["Fearless", "Fearful", "Feared", "Fearing"], "explanation": "The suffix -less means 'without', so fearless means without fear!" },
+        { "id": "ls_c1_4", "badge": "Word Roots", "prompt": "What does the root TELE- mean in TELESCOPE and TELEPHONE?", "visualHeader": "🔭  TELE-", "options": ["Far away", "Tiny", "Fast", "Bright"], "explanation": "TELE means far away—a telescope lets you see faraway stars!" },
+        { "id": "ls_c1_5", "badge": "Prefixes", "prompt": "If you MISUNDERSTAND a direction, you understood it...", "visualHeader": "🧭  MIS-", "options": ["Wrongly", "Twice", "Quickly", "Beforehand"], "explanation": "The prefix MIS- means wrongly or badly!" },
+        { "id": "ls_c1_6", "badge": "Word Roots", "prompt": "The Latin root AQUA- in AQUARIUM and AQUATIC refers to:", "visualHeader": "💧  AQUA-", "options": ["Water", "Air", "Fire", "Stone"], "explanation": "AQUA means water!" },
+        { "id": "ls_c1_7", "badge": "Prefixes", "prompt": "What does the prefix ANTI- mean in ANTIFREEZE?", "visualHeader": "❄️  ANTI-", "options": ["Against / preventing", "Inside", "Together", "Small"], "explanation": "ANTI- means against—antifreeze works against freezing!" }
+      ]
+    },
+    {
+      "id": "eng_champion_style",
+      "ageBand": "champion",
+      "orderIndex": 2,
+      "title": "Grammar & Figurative Language",
+      "subtitle": "Similes, metaphors, idioms, and razor-sharp grammar!",
+      "emoji": "🖋️",
+      "colorHex": "#8B5CF6",
+      "learnCards": [
+        { "emoji": "⚡", "title": "Simile vs. Metaphor", "detail": "A SIMILE compares using 'like' or 'as' (fast AS lightning). A METAPHOR says it IS (Time IS a thief)." },
+        { "emoji": "🌧️", "title": "Personification", "detail": "Giving human actions to non-human things: 'The wind whispered through the pines.'" },
+        { "emoji": "⚖️", "title": "Subject-Verb Agreement", "detail": "Match singular subjects with singular verbs: 'The flock of birds FLIES south.'" }
+      ],
+      "questions": [
+        { "id": "ls_c2_1", "badge": "Figurative Language", "prompt": "'Her laughter sparkled LIKE fireworks.' What literary device is this?", "visualHeader": "✨  like / as", "options": ["Simile", "Metaphor", "Alliteration", "Onomatopoeia"], "explanation": "It compares laughter and fireworks using the word 'like'—that's a simile!" },
+        { "id": "ls_c2_2", "badge": "Figurative Language", "prompt": "'The ancient floorboards groaned under our boots.' What device is this?", "visualHeader": "🏚️  Style Check", "options": ["Personification", "Simile", "Hyperbole", "Rhyme"], "explanation": "Floorboards can't literally groan—giving them a human action is personification!" },
+        { "id": "ls_c2_3", "badge": "Grammar Precision", "prompt": "Choose the correct verb: 'Neither the coach nor the players ___ late.'", "visualHeader": "⚽  Agreement", "options": ["were", "was", "is", "has been"], "explanation": "With 'neither...nor', the verb agrees with the closer subject ('players' → were)!" },
+        { "id": "ls_c2_4", "badge": "Idioms", "prompt": "What does the idiom 'break the ice' mean?", "visualHeader": "🧊  Idiom", "options": ["Start a friendly conversation", "Go ice skating", "Drop a cold drink", "Cancel a plan"], "explanation": "'Breaking the ice' means easing awkwardness when meeting new people!" },
+        { "id": "ls_c2_5", "badge": "Figurative Language", "prompt": "'The classroom was a zoo during the indoor recess.' This is a:", "visualHeader": "🦁  Metaphor", "options": ["Metaphor", "Simile", "Personification", "Alliteration"], "explanation": "Saying the classroom WAS a zoo (without 'like' or 'as') is a metaphor!" },
+        { "id": "ls_c2_6", "badge": "Grammar Precision", "prompt": "Choose the right word: 'The sudden rain had a big ___ on the race.'", "visualHeader": "🏁  affect / effect", "options": ["effect", "affect", "effected", "affecting"], "explanation": "'Effect' is the noun meaning result; 'affect' is usually the verb!" }
+      ]
+    },
+    {
+      "id": "eng_champion_inference",
+      "ageBand": "champion",
+      "orderIndex": 3,
+      "title": "Reading Inference Lab",
+      "subtitle": "Read between the lines and uncover deeper meaning!",
+      "emoji": "🧠",
+      "colorHex": "#10B981",
+      "learnCards": [
+        { "emoji": "🔍", "title": "What is Inference?", "detail": "Inference = Text Clues + What You Already Know. Authors don't always tell—they SHOW!" },
+        { "emoji": "🎯", "title": "Author's Purpose", "detail": "Decide if a passage aims to INFORM (facts), PERSUADE (opinions), or ENTERTAIN (stories)." },
+        { "emoji": "🧩", "title": "Context Clues", "detail": "Use surrounding sentences to unlock unfamiliar words without a dictionary!" }
+      ],
+      "questions": [
+        { "id": "ls_c3_1", "badge": "Inference", "prompt": "Aria stared at the spotless trophy shelf, tucked her silver medal in her pocket, and immediately laced up her track shoes. What can you infer?", "visualHeader": "🏃‍♀️  Read Closely", "options": ["She is determined to train harder", "She wants to quit running", "She lost her medal", "She dislikes trophies"], "explanation": "Lacing up right away shows determination to improve and keep training!" },
+        { "id": "ls_c3_2", "badge": "Context Clues", "prompt": "'Unlike his loquacious sister who chatted non-stop, Devon barely spoke three words all dinner.' What does LOQUACIOUS mean?", "visualHeader": "💬  Context Clue", "options": ["Very talkative", "Extremely shy", "Always hungry", "Very athletic"], "explanation": "The contrast ('chatted non-stop' vs. 'barely spoke') shows loquacious means talkative!" },
+        { "id": "ls_c3_3", "badge": "Author's Purpose", "prompt": "'Switching off unused lights saves energy and cuts electric bills. Every student should check switches before leaving!' The author's purpose is to:", "visualHeader": "💡  Purpose", "options": ["Persuade", "Tell a fairy tale", "Confuse readers", "Describe a setting"], "explanation": "Words like 'should' and reasons supporting an action show the author is persuading!" },
+        { "id": "ls_c3_4", "badge": "Inference", "prompt": "The baker checked the timer, frowned at the smoke curling from the oven door, and reached for a fresh bag of flour. What happened?", "visualHeader": "🥖  Inference", "options": ["The first batch burned", "The oven wasn't plugged in", "The bakery closed early", "She won a contest"], "explanation": "Smoke, a frown, and starting over with fresh flour imply the first batch burned!" },
+        { "id": "ls_c3_5", "badge": "Context Clues", "prompt": "'The desert cactus thrives in ARID climates where rain may not fall for months.' What does ARID mean?", "visualHeader": "🌵  Context Clue", "options": ["Very dry", "Freezing cold", "Muddy & wet", "Dark & shady"], "explanation": "'Rain may not fall for months' defines arid as very dry!" },
+        { "id": "ls_c3_6", "badge": "Tone Check", "prompt": "'Against all odds, the tiny rover survived the dust storm and beamed back its sharpest photos yet!' What is the tone?", "visualHeader": "🤖  Tone", "options": ["Triumphant & admiring", "Bored & gloomy", "Angry & impatient", "Sarcastic"], "explanation": "'Against all odds' and 'sharpest photos yet' convey a triumphant, admiring tone!" }
+      ]
+    }
+  ]
+}

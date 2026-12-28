@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../games/game_engine.dart';
+import '../models/english_lesson.dart';
 import '../models/kid_profile.dart';
 import '../models/skill_type.dart';
 import '../services/app_state.dart';
@@ -13,12 +14,14 @@ class GamePlayScreen extends StatefulWidget {
   final AppState appState;
   final SkillType skill;
   final bool fromDailySprint;
+  final EnglishLesson? englishLesson;
 
   const GamePlayScreen({
     super.key,
     required this.appState,
     required this.skill,
     this.fromDailySprint = false,
+    this.englishLesson,
   });
 
   @override
@@ -29,6 +32,10 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
   late final DateTime _startedAt;
   late final AgeBand _ageBand;
   late final int _skillLevel;
+  late final String _profileId;
+
+  bool _loading = true;
+  final Set<String> _seenQuestionIds = {};
 
   // Game data per skill
   List<ChoiceQuestion> _choiceQuestions = const [];
@@ -58,12 +65,15 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
 
   bool _submitting = false;
 
-  int get _totalRounds => switch (widget.skill) {
-        SkillType.math => _choiceQuestions.length,
-        SkillType.logic => _choiceQuestions.length,
-        SkillType.reading => _wordRounds.length,
-        SkillType.memory => _memoryRounds.length,
-      };
+  int get _totalRounds {
+    if (widget.englishLesson != null) return _choiceQuestions.length;
+    return switch (widget.skill) {
+      SkillType.math => _choiceQuestions.length,
+      SkillType.logic => _choiceQuestions.length,
+      SkillType.reading => _wordRounds.length,
+      SkillType.memory => _memoryRounds.length,
+    };
+  }
 
   @override
   void initState() {
@@ -72,28 +82,74 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
     final profile = widget.appState.activeProfile!;
     _ageBand = profile.ageBand;
     _skillLevel = profile.skillLevels[widget.skill] ?? 1;
+    _profileId = profile.id;
+
+    _loadSessionData();
+  }
+
+  Future<void> _loadSessionData() async {
+    final db = widget.appState.contentDb;
+
+    if (widget.englishLesson != null) {
+      final qs = await db.getLessonQuestions(widget.englishLesson!.id);
+      if (!mounted) return;
+      setState(() {
+        _choiceQuestions = qs;
+        _loading = false;
+      });
+      return;
+    }
 
     switch (widget.skill) {
       case SkillType.math:
-        _choiceQuestions = MathEngine.generateSession(
-          ageBand: _ageBand,
-          skillLevel: _skillLevel,
-        );
+        setState(() {
+          _choiceQuestions = MathEngine.generateSession(
+            ageBand: _ageBand,
+            skillLevel: _skillLevel,
+          );
+          _loading = false;
+        });
       case SkillType.logic:
-        _choiceQuestions = LogicEngine.generateSession(
-          ageBand: _ageBand,
-          skillLevel: _skillLevel,
-        );
+        final qs = db.isReady
+            ? await LogicEngine.generateFromDb(
+                db: db,
+                ageBand: _ageBand,
+                skillLevel: _skillLevel,
+                profileId: _profileId,
+              )
+            : LogicEngine.generateSession(
+                ageBand: _ageBand,
+                skillLevel: _skillLevel,
+              );
+        if (!mounted) return;
+        setState(() {
+          _choiceQuestions = qs;
+          _loading = false;
+        });
       case SkillType.reading:
-        _wordRounds = WordEngine.generateSession(
-          ageBand: _ageBand,
-          skillLevel: _skillLevel,
-        );
+        final rounds = db.isReady
+            ? await WordEngine.generateFromDb(
+                db: db,
+                ageBand: _ageBand,
+                profileId: _profileId,
+              )
+            : WordEngine.generateSession(
+                ageBand: _ageBand,
+                skillLevel: _skillLevel,
+              );
+        if (!mounted) return;
+        setState(() {
+          _wordRounds = rounds;
+          _loading = false;
+        });
       case SkillType.memory:
-        _memoryRounds = MemoryEngine.generateSession(
-          ageBand: _ageBand,
-          skillLevel: _skillLevel,
-        );
+        setState(() {
+          _memoryRounds = MemoryEngine.generateSession(
+            ageBand: _ageBand,
+            skillLevel: _skillLevel,
+          );
+          _loading = false;
+        });
         _startMemoryPreview();
     }
   }
@@ -125,6 +181,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
 
   void _handleChoiceTap(ChoiceQuestion question, int index) {
     if (_answered) return;
+    if (question.id != null) _seenQuestionIds.add(question.id!);
     final isCorrect = index == question.correctIndex;
     HapticFeedback.selectionClick();
 
@@ -172,6 +229,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
 
   void _checkScrambleAnswer(ScrambleQuestion q) {
     if (_answered || _pickedTileIndices.length < q.answer.length) return;
+    if (q.id != null) _seenQuestionIds.add(q.id!);
     final built = _pickedTileIndices.map((i) => q.scrambledLetters[i]).join();
     final isCorrect = built == q.answer;
     HapticFeedback.mediumImpact();
@@ -264,6 +322,8 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
       correctCount: _correctCount,
       totalQuestions: _totalRounds,
       durationSeconds: elapsed,
+      lessonId: widget.englishLesson?.id,
+      seenQuestionIds: _seenQuestionIds,
     );
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
@@ -272,6 +332,7 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
           appState: widget.appState,
           outcome: outcome,
           fromDailySprint: widget.fromDailySprint,
+          englishLesson: widget.englishLesson,
         ),
       ),
     );
@@ -280,7 +341,17 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
   @override
   Widget build(BuildContext context) {
     final skill = widget.skill;
+    final headerTitle = widget.englishLesson?.title ?? skill.gameTitle;
     final progress = _totalRounds == 0 ? 0.0 : (_currentIndex + 1) / _totalRounds;
+
+    if (_loading) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: skill.primaryColor),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -308,14 +379,18 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              skill.gameTitle,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                                color: AppColors.textPrimary,
+                            Flexible(
+                              child: Text(
+                                headerTitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '${_currentIndex + 1} / $_totalRounds',
                               style: const TextStyle(
@@ -376,6 +451,9 @@ class _GamePlayScreenState extends State<GamePlayScreen> {
   }
 
   Widget _buildActiveGameBody() {
+    if (widget.englishLesson != null) {
+      return _buildChoiceBody(_choiceQuestions[_currentIndex]);
+    }
     switch (widget.skill) {
       case SkillType.math:
       case SkillType.logic:

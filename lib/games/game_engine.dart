@@ -1,8 +1,11 @@
 import 'dart:math';
 import '../models/kid_profile.dart';
+import '../services/content_database.dart';
 
-/// Shared multiple-choice question used by Rocket Math, Word Spark, and Pattern Lab.
+/// Shared multiple-choice question used by Rocket Math, Word Spark, Pattern Lab,
+/// and English Lessons.
 class ChoiceQuestion {
+  final String? id;
   final String badge; // e.g., "Quick Sum", "Missing Number", "Odd One Out"
   final String prompt;
   final String? visualHeader; // Big emoji, sequence, or equation display
@@ -11,6 +14,7 @@ class ChoiceQuestion {
   final String explanation;
 
   const ChoiceQuestion({
+    this.id,
     required this.badge,
     required this.prompt,
     this.visualHeader,
@@ -22,6 +26,7 @@ class ChoiceQuestion {
 
 /// Interactive letter-tile unscrambling question for Word Spark.
 class ScrambleQuestion {
+  final String? id;
   final String badge;
   final String emoji;
   final String hint;
@@ -29,6 +34,7 @@ class ScrambleQuestion {
   final List<String> scrambledLetters;
 
   const ScrambleQuestion({
+    this.id,
     required this.badge,
     required this.emoji,
     required this.hint,
@@ -46,11 +52,12 @@ class WordRound {
   const WordRound.scramble(ScrambleQuestion this.scramble) : choice = null;
 
   bool get isScramble => scramble != null;
+  String? get questionId => isScramble ? scramble?.id : choice?.id;
 }
 
 /// Round definition for Memory Matrix.
 class MemoryRound {
-  final int gridSize; // 3, 4, or 5
+  final int gridSize; // 2, 3, 4, or 5
   final Set<int> targetCells;
   final int previewMillis;
   final String roundLabel;
@@ -67,12 +74,13 @@ class MathEngine {
   static List<ChoiceQuestion> generateSession({
     required AgeBand ageBand,
     required int skillLevel,
-    int count = 8,
+    int? count,
     Random? random,
   }) {
     final rng = random ?? Random();
+    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 8);
     final questions = <ChoiceQuestion>[];
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < total; i++) {
       questions.add(_generateOne(ageBand, skillLevel, i, rng));
     }
     return questions;
@@ -87,10 +95,60 @@ class MathEngine {
     final boost = ((level - 1) ~/ 2).clamp(0, 4);
 
     switch (band) {
+      case AgeBand.sprout:
+        // Ages 3-4: concrete emoji counting, tiny +1/+2 visual adding, bigger group
+        final emojis = ['🍎', '⭐', '🐶', '🎈', '🍓', '🦆', '🍪', '🦋'];
+        final icon = emojis[rng.nextInt(emojis.length)];
+        final mode = index % 3;
+        if (mode == 0) {
+          final count = 1 + rng.nextInt(5 + (boost > 0 ? 1 : 0));
+          final visual = List.filled(count, icon).join(' ');
+          return _buildNumericChoice(
+            badge: 'Count Together',
+            prompt: 'How many $icon do you see?',
+            visualHeader: visual,
+            answer: count,
+            explanation: 'Let\'s count: there are $count $icon!',
+            rng: rng,
+            minVal: 1,
+            maxVal: 8,
+          );
+        } else if (mode == 1) {
+          final a = 1 + rng.nextInt(3);
+          final b = 1 + rng.nextInt(2);
+          final ans = a + b;
+          final visual =
+              '${List.filled(a, icon).join()}  +  ${List.filled(b, icon).join()}';
+          return _buildNumericChoice(
+            badge: 'Tiny Add',
+            prompt: 'Count them all together!',
+            visualHeader: visual,
+            answer: ans,
+            explanation: '$a + $b = $ans!',
+            rng: rng,
+            minVal: 1,
+            maxVal: 7,
+          );
+        } else {
+          final nums = <int>{};
+          while (nums.length < 4) {
+            nums.add(1 + rng.nextInt(6 + boost));
+          }
+          final list = nums.toList()..shuffle(rng);
+          final maxVal = list.reduce(max);
+          return ChoiceQuestion(
+            badge: 'Big Number',
+            prompt: 'Which number is the BIGGEST?',
+            visualHeader: '🔎  1 · 2 · 3  🔎',
+            options: list.map((n) => '$n').toList(),
+            correctIndex: list.indexOf(maxVal),
+            explanation: '$maxVal is the biggest number!',
+          );
+        }
+
       case AgeBand.explorer:
         final mode = index % 3;
         if (mode == 0) {
-          // Visual emoji addition
           final emojis = ['🍎', '⭐', '🎈', '🍓', '🐟', '🍪'];
           final icon = emojis[rng.nextInt(emojis.length)];
           final a = 1 + rng.nextInt(4 + boost);
@@ -108,7 +166,6 @@ class MathEngine {
             minVal: 1,
           );
         } else if (mode == 1) {
-          // Gentle subtraction
           final a = 4 + rng.nextInt(6 + boost * 2);
           final b = 1 + rng.nextInt(a - 1);
           final ans = a - b;
@@ -122,7 +179,6 @@ class MathEngine {
             minVal: 0,
           );
         } else {
-          // Biggest number comparison
           final nums = <int>{};
           while (nums.length < 4) {
             nums.add(2 + rng.nextInt(15 + boost * 5));
@@ -142,7 +198,6 @@ class MathEngine {
       case AgeBand.adventurer:
         final mode = index % 4;
         if (mode == 0) {
-          // Addition or subtraction up to 50+
           final isAdd = rng.nextBool();
           if (isAdd) {
             final a = 8 + rng.nextInt(20 + boost * 8);
@@ -172,7 +227,6 @@ class MathEngine {
             );
           }
         } else if (mode == 1) {
-          // Multiplication tables
           final a = 2 + rng.nextInt(7 + (boost > 2 ? 2 : 0));
           final b = 2 + rng.nextInt(8);
           final ans = a * b;
@@ -186,7 +240,6 @@ class MathEngine {
             minVal: 2,
           );
         } else if (mode == 2) {
-          // Missing addend
           final a = 4 + rng.nextInt(14 + boost * 4);
           final missing = 3 + rng.nextInt(15 + boost * 4);
           final sum = a + missing;
@@ -200,14 +253,12 @@ class MathEngine {
             minVal: 1,
           );
         } else {
-          // Compare expressions
           return _buildExpressionCompare(rng, maxFactor: 7 + boost);
         }
 
       case AgeBand.champion:
         final mode = index % 4;
         if (mode == 0) {
-          // Clean division or larger multiplication
           if (rng.nextBool()) {
             final divisor = 3 + rng.nextInt(9 + boost);
             final quotient = 4 + rng.nextInt(11 + boost);
@@ -236,7 +287,6 @@ class MathEngine {
             );
           }
         } else if (mode == 1) {
-          // Order of operations
           final a = 2 + rng.nextInt(6 + boost);
           final b = 2 + rng.nextInt(7);
           final c = 3 + rng.nextInt(15 + boost * 3);
@@ -251,7 +301,6 @@ class MathEngine {
             minVal: 2,
           );
         } else if (mode == 2) {
-          // Missing factor
           final a = 4 + rng.nextInt(9 + boost);
           final missing = 3 + rng.nextInt(10 + boost);
           final product = a * missing;
@@ -265,7 +314,6 @@ class MathEngine {
             minVal: 1,
           );
         } else {
-          // Compare expressions
           return _buildExpressionCompare(rng, maxFactor: 12 + boost * 2);
         }
     }
@@ -328,17 +376,23 @@ class MathEngine {
     required String explanation,
     required Random rng,
     required int minVal,
+    int? maxVal,
   }) {
     final optionsSet = <int>{answer};
-    final offsets = [-10, -5, -3, -2, -1, 1, 2, 3, 4, 5, 10]..shuffle(rng);
+    final offsets = (maxVal != null
+            ? [-2, -1, 1, 2, 3, -3]
+            : [-10, -5, -3, -2, -1, 1, 2, 3, 4, 5, 10])
+      ..shuffle(rng);
     for (final delta in offsets) {
       if (optionsSet.length >= 4) break;
       final candidate = answer + delta;
-      if (candidate >= minVal && candidate != answer) {
+      if (candidate >= minVal &&
+          (maxVal == null || candidate <= maxVal) &&
+          candidate != answer) {
         optionsSet.add(candidate);
       }
     }
-    var fallback = answer + 1;
+    var fallback = minVal;
     while (optionsSet.length < 4) {
       optionsSet.add(fallback++);
     }
@@ -355,24 +409,78 @@ class MathEngine {
 }
 
 class WordEngine {
+  /// Primary SQLite-backed generator with per-kid anti-repeat prioritization.
+  static Future<List<WordRound>> generateFromDb({
+    required ContentDatabase db,
+    required AgeBand ageBand,
+    required String profileId,
+    int? count,
+    Random? random,
+  }) async {
+    final rng = random ?? Random();
+    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+    final scrambleTarget = ageBand == AgeBand.sprout ? 2 : 3;
+    final choiceTarget = total - scrambleTarget;
+
+    final choices = await db.getAdaptiveChoiceQuestions(
+      skill: 'reading',
+      ageBand: ageBand,
+      profileId: profileId,
+      limit: choiceTarget,
+      random: rng,
+    );
+    final scrambles = await db.getAdaptiveScrambles(
+      ageBand: ageBand,
+      profileId: profileId,
+      limit: scrambleTarget,
+      random: rng,
+    );
+
+    if (choices.isEmpty && scrambles.isEmpty) {
+      return generateSession(
+        ageBand: ageBand,
+        skillLevel: 1,
+        count: total,
+        random: rng,
+      );
+    }
+
+    final rounds = <WordRound>[];
+    var cIdx = 0;
+    var sIdx = 0;
+    for (var i = 0; i < total; i++) {
+      final pickScramble = (i.isOdd && sIdx < scrambles.length);
+      if (pickScramble) {
+        rounds.add(WordRound.scramble(scrambles[sIdx++]));
+      } else if (cIdx < choices.length) {
+        rounds.add(WordRound.choice(choices[cIdx++]));
+      } else if (sIdx < scrambles.length) {
+        rounds.add(WordRound.scramble(scrambles[sIdx++]));
+      }
+    }
+    return rounds;
+  }
+
+  /// Synchronous fallback generator (used when SQLite isn't loaded yet).
   static List<WordRound> generateSession({
     required AgeBand ageBand,
     required int skillLevel,
-    int count = 7,
+    int? count,
     Random? random,
   }) {
     final rng = random ?? Random();
-    final choices = List<ChoiceQuestion>.from(_choicesFor(ageBand))..shuffle(rng);
-    final scrambles = List<_ScrambleSeed>.from(_scramblesFor(ageBand))
+    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+    final choices = List<ChoiceQuestion>.from(_fallbackChoicesFor(ageBand))
+      ..shuffle(rng);
+    final scrambles = List<_ScrambleSeed>.from(_fallbackScramblesFor(ageBand))
       ..shuffle(rng);
 
     final rounds = <WordRound>[];
     var choiceIdx = 0;
     var scrambleIdx = 0;
 
-    for (var i = 0; i < count; i++) {
-      // Alternate nicely: ~3 word scrambles and ~4 choice questions per session
-      final useScramble = (i == 1 || i == 3 || i == 5) &&
+    for (var i = 0; i < total; i++) {
+      final useScramble = (i == 1 || i == 3 || (i == 5 && ageBand != AgeBand.sprout)) &&
           scrambleIdx < scrambles.length;
       if (useScramble) {
         final seed = scrambles[scrambleIdx++];
@@ -388,6 +496,7 @@ class WordEngine {
     final correctText = q.options[q.correctIndex];
     final shuffled = List<String>.from(q.options)..shuffle(rng);
     return ChoiceQuestion(
+      id: q.id,
       badge: q.badge,
       prompt: q.prompt,
       visualHeader: q.visualHeader,
@@ -414,8 +523,43 @@ class WordEngine {
     );
   }
 
-  static List<ChoiceQuestion> _choicesFor(AgeBand band) {
+  static List<ChoiceQuestion> _fallbackChoicesFor(AgeBand band) {
     switch (band) {
+      case AgeBand.sprout:
+        return const [
+          ChoiceQuestion(
+            badge: 'Picture Match',
+            prompt: 'Which word matches this picture?',
+            visualHeader: '🐱',
+            options: ['CAT', 'DOG', 'BUS', 'SUN'],
+            correctIndex: 0,
+            explanation: '🐱 is a CAT!',
+          ),
+          ChoiceQuestion(
+            badge: 'Animal Sounds',
+            prompt: 'Which animal says MOO?',
+            visualHeader: '🔊  MOO!',
+            options: ['🐄 Cow', '🐶 Dog', '🐸 Frog', '🐦 Bird'],
+            correctIndex: 0,
+            explanation: 'A Cow says MOO!',
+          ),
+          ChoiceQuestion(
+            badge: 'Color Words',
+            prompt: 'What color is a BANANA?',
+            visualHeader: '🍌',
+            options: ['🟡 Yellow', '🔵 Blue', '🟣 Purple', '⚫ Black'],
+            correctIndex: 0,
+            explanation: 'Bananas are bright Yellow!',
+          ),
+          ChoiceQuestion(
+            badge: 'ABC Phonics',
+            prompt: 'Which picture starts with A?',
+            visualHeader: '🅰️  A',
+            options: ['🍎 Apple', '🐶 Dog', '🚌 Bus', '🐟 Fish'],
+            correctIndex: 0,
+            explanation: 'Apple starts with A!',
+          ),
+        ];
       case AgeBand.explorer:
         return const [
           ChoiceQuestion(
@@ -432,31 +576,7 @@ class WordEngine {
             visualHeader: '🐱  CAT',
             options: ['HAT', 'DOG', 'PIG', 'CUP'],
             correctIndex: 0,
-            explanation: 'CAT and HAT end with the same -AT sound!',
-          ),
-          ChoiceQuestion(
-            badge: 'Picture Match',
-            prompt: 'Pick the word for this picture:',
-            visualHeader: '🌞',
-            options: ['SUN', 'BUG', 'PEN', 'BOX'],
-            correctIndex: 0,
-            explanation: '🌞 is the SUN!',
-          ),
-          ChoiceQuestion(
-            badge: 'Rhyme Time',
-            prompt: 'Which word rhymes with BEE?',
-            visualHeader: '🐝  BEE',
-            options: ['TREE', 'FROG', 'BOOK', 'STAR'],
-            correctIndex: 0,
-            explanation: 'BEE and TREE rhyme!',
-          ),
-          ChoiceQuestion(
-            badge: 'First Letter',
-            prompt: 'Which word starts with the letter B?',
-            visualHeader: '🔤  B',
-            options: ['BALL', 'FISH', 'MOON', 'DUCK'],
-            correctIndex: 0,
-            explanation: 'BALL starts with B!',
+            explanation: 'CAT and HAT end with -AT!',
           ),
           ChoiceQuestion(
             badge: 'Opposites',
@@ -467,15 +587,14 @@ class WordEngine {
             explanation: 'COLD is the opposite of HOT!',
           ),
           ChoiceQuestion(
-            badge: 'Picture Match',
-            prompt: 'Which word matches this picture?',
-            visualHeader: '🐸',
-            options: ['FROG', 'BIRD', 'BEAR', 'FISH'],
+            badge: 'Rhyme Time',
+            prompt: 'Which word rhymes with BEE?',
+            visualHeader: '🐝  BEE',
+            options: ['TREE', 'FROG', 'BOOK', 'STAR'],
             correctIndex: 0,
-            explanation: '🐸 is a FROG!',
+            explanation: 'BEE and TREE rhyme!',
           ),
         ];
-
       case AgeBand.adventurer:
         return const [
           ChoiceQuestion(
@@ -503,14 +622,6 @@ class WordEngine {
             explanation: 'Swiftly means very fast!',
           ),
           ChoiceQuestion(
-            badge: 'Word Meaning',
-            prompt: 'If a puppy is CURIOUS, it wants to...',
-            visualHeader: '🔍  CURIOUS',
-            options: ['Explore & learn', 'Take a nap', 'Hide away', 'Bark loudly'],
-            correctIndex: 0,
-            explanation: 'Being curious means eager to explore and learn!',
-          ),
-          ChoiceQuestion(
             badge: 'Synonym Match',
             prompt: 'Which word means almost the same as BRAVE?',
             visualHeader: '🛡️  BRAVE',
@@ -518,24 +629,7 @@ class WordEngine {
             correctIndex: 0,
             explanation: 'Courageous means brave and fearless!',
           ),
-          ChoiceQuestion(
-            badge: 'Sentence Spark',
-            prompt: 'She used a ___ to look closely at the tiny ladybug.',
-            visualHeader: '🐞  Fill the blank',
-            options: ['magnifier', 'pillow', 'umbrella', 'blanket'],
-            correctIndex: 0,
-            explanation: 'A magnifier makes tiny things look bigger!',
-          ),
-          ChoiceQuestion(
-            badge: 'Opposites',
-            prompt: 'What is the opposite of GENEROUS?',
-            visualHeader: '🎁  GENEROUS',
-            options: ['Selfish', 'Friendly', 'Clever', 'Bright'],
-            correctIndex: 0,
-            explanation: 'Generous means sharing freely; Selfish is the opposite.',
-          ),
         ];
-
       case AgeBand.champion:
         return const [
           ChoiceQuestion(
@@ -545,19 +639,6 @@ class WordEngine {
             options: ['Light up', 'Freeze solid', 'Whisper softly', 'Hide quickly'],
             correctIndex: 0,
             explanation: 'Illuminate means to brighten or light up!',
-          ),
-          ChoiceQuestion(
-            badge: 'Vocab Boost',
-            prompt: 'Someone who is RESILIENT can...',
-            visualHeader: '🌱  RESILIENT',
-            options: [
-              'Bounce back from setbacks',
-              'Never make mistakes',
-              'Speak five languages',
-              'Run without resting',
-            ],
-            correctIndex: 0,
-            explanation: 'Resilient means recovering quickly from challenges!',
           ),
           ChoiceQuestion(
             badge: 'Antonym Challenge',
@@ -576,22 +657,6 @@ class WordEngine {
             explanation: 'A hypothesis is an educated scientific prediction!',
           ),
           ChoiceQuestion(
-            badge: 'Synonym Sprint',
-            prompt: 'Which word is closest in meaning to METICULOUS?',
-            visualHeader: '🎯  METICULOUS',
-            options: ['Very careful & detailed', 'Extremely loud', 'Always in a hurry', 'Easily bored'],
-            correctIndex: 0,
-            explanation: 'Meticulous means paying great attention to detail.',
-          ),
-          ChoiceQuestion(
-            badge: 'Precision Word',
-            prompt: 'The mountain trail was ___, winding steeply up the cliffs.',
-            visualHeader: '⛰️  Fill the blank',
-            options: ['treacherous', 'delicious', 'musical', 'transparent'],
-            correctIndex: 0,
-            explanation: 'Treacherous means hazardous or full of hidden dangers.',
-          ),
-          ChoiceQuestion(
             badge: 'Antonym Challenge',
             prompt: 'What is the opposite of OPAQUE?',
             visualHeader: '🪟  OPAQUE',
@@ -603,34 +668,31 @@ class WordEngine {
     }
   }
 
-  static List<_ScrambleSeed> _scramblesFor(AgeBand band) {
+  static List<_ScrambleSeed> _fallbackScramblesFor(AgeBand band) {
     switch (band) {
+      case AgeBand.sprout:
+        return const [
+          _ScrambleSeed(word: 'CAT', emoji: '🐱', hint: 'Purrs and says meow'),
+          _ScrambleSeed(word: 'DOG', emoji: '🐶', hint: 'Wags its tail and barks'),
+          _ScrambleSeed(word: 'SUN', emoji: '☀️', hint: 'Bright in the daytime sky'),
+        ];
       case AgeBand.explorer:
         return const [
           _ScrambleSeed(word: 'STAR', emoji: '⭐', hint: 'Shines in the night sky'),
           _ScrambleSeed(word: 'FISH', emoji: '🐟', hint: 'Swims in the water'),
           _ScrambleSeed(word: 'CAKE', emoji: '🎂', hint: 'Yummy birthday treat'),
-          _ScrambleSeed(word: 'MOON', emoji: '🌙', hint: 'Glows above at bedtime'),
-          _ScrambleSeed(word: 'DUCK', emoji: '🦆', hint: 'Says quack at the pond'),
-          _ScrambleSeed(word: 'BEAR', emoji: '🐻', hint: 'Furry forest animal'),
         ];
       case AgeBand.adventurer:
         return const [
           _ScrambleSeed(word: 'PLANET', emoji: '🪐', hint: 'Orbits around a star'),
           _ScrambleSeed(word: 'ROCKET', emoji: '🚀', hint: 'Blasts into outer space'),
-          _ScrambleSeed(word: 'JUNGLE', emoji: '🌴', hint: 'Thick tropical forest'),
-          _ScrambleSeed(word: 'PUZZLE', emoji: '🧩', hint: 'Pieces fit together'),
           _ScrambleSeed(word: 'CASTLE', emoji: '🏰', hint: 'Home for kings and queens'),
-          _ScrambleSeed(word: 'PIRATE', emoji: '🏴‍☠️', hint: 'Sails searching for treasure'),
         ];
       case AgeBand.champion:
         return const [
           _ScrambleSeed(word: 'GALAXY', emoji: '🌌', hint: 'Billions of stars together'),
           _ScrambleSeed(word: 'COMPASS', emoji: '🧭', hint: 'Points toward magnetic north'),
           _ScrambleSeed(word: 'VOLCANO', emoji: '🌋', hint: 'Mountain that erupts lava'),
-          _ScrambleSeed(word: 'MYSTERY', emoji: '🕵️', hint: 'A secret waiting to be solved'),
-          _ScrambleSeed(word: 'GRAVITY', emoji: '🍎', hint: 'Force that keeps planets in orbit'),
-          _ScrambleSeed(word: 'CRYSTAL', emoji: '💎', hint: 'Sparkling geometric mineral'),
         ];
     }
   }
@@ -664,6 +726,11 @@ class MemoryEngine {
       int previewMs;
 
       switch (ageBand) {
+        case AgeBand.sprout:
+          // Ages 3-4: super friendly 2x2 grid -> gentle 3x3 grid
+          gridSize = i < 3 ? 2 : 3;
+          tiles = gridSize == 2 ? (i == 0 ? 2 : 2 + (i >= 2 ? 1 : 0)) : 3;
+          previewMs = 3100 - (i * 120);
         case AgeBand.explorer:
           gridSize = 3;
           tiles = (3 + (i ~/ 2) + (levelBoost > 0 ? 1 : 0)).clamp(3, 5);
@@ -688,7 +755,7 @@ class MemoryEngine {
         MemoryRound(
           gridSize: gridSize,
           targetCells: targets,
-          previewMillis: previewMs.clamp(1200, 2800),
+          previewMillis: previewMs.clamp(1200, 3200),
           roundLabel: 'Pattern ${i + 1} of $rounds • $tiles glowing tiles',
         ),
       );
@@ -698,23 +765,71 @@ class MemoryEngine {
 }
 
 class LogicEngine {
-  static List<ChoiceQuestion> generateSession({
+  /// Primary SQLite-backed generator combining procedural sequences with SQLite logic puzzles.
+  static Future<List<ChoiceQuestion>> generateFromDb({
+    required ContentDatabase db,
     required AgeBand ageBand,
     required int skillLevel,
-    int count = 7,
+    required String profileId,
+    int? count,
     Random? random,
-  }) {
+  }) async {
     final rng = random ?? Random();
-    final pool = <ChoiceQuestion>[
+    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+
+    final dbLogic = await db.getAdaptiveChoiceQuestions(
+      skill: 'logic',
+      ageBand: ageBand,
+      profileId: profileId,
+      limit: 4,
+      random: rng,
+    );
+
+    final procedural = <ChoiceQuestion>[
       ..._generateNumberSequences(ageBand, skillLevel, rng),
       ..._generateShapePatterns(ageBand, rng),
-      ..._oddOneOutFor(ageBand),
     ]..shuffle(rng);
 
-    return pool.take(count).map((q) {
+    final pool = <ChoiceQuestion>[
+      ...dbLogic,
+      ...procedural.take(max(3, total - dbLogic.length)),
+    ]..shuffle(rng);
+
+    return pool.take(total).map((q) {
       final correct = q.options[q.correctIndex];
       final shuffled = List<String>.from(q.options)..shuffle(rng);
       return ChoiceQuestion(
+        id: q.id,
+        badge: q.badge,
+        prompt: q.prompt,
+        visualHeader: q.visualHeader,
+        options: shuffled,
+        correctIndex: shuffled.indexOf(correct),
+        explanation: q.explanation,
+      );
+    }).toList();
+  }
+
+  /// Synchronous generator (used in unit tests and fallback paths).
+  static List<ChoiceQuestion> generateSession({
+    required AgeBand ageBand,
+    required int skillLevel,
+    int? count,
+    Random? random,
+  }) {
+    final rng = random ?? Random();
+    final total = count ?? (ageBand == AgeBand.sprout ? 6 : 7);
+    final pool = <ChoiceQuestion>[
+      ..._generateNumberSequences(ageBand, skillLevel, rng),
+      ..._generateShapePatterns(ageBand, rng),
+      ..._fallbackOddOneOutFor(ageBand),
+    ]..shuffle(rng);
+
+    return pool.take(total).map((q) {
+      final correct = q.options[q.correctIndex];
+      final shuffled = List<String>.from(q.options)..shuffle(rng);
+      return ChoiceQuestion(
+        id: q.id,
         badge: q.badge,
         prompt: q.prompt,
         visualHeader: q.visualHeader,
@@ -731,7 +846,13 @@ class LogicEngine {
     Random rng,
   ) {
     final list = <ChoiceQuestion>[];
-    if (band == AgeBand.explorer) {
+    if (band == AgeBand.sprout) {
+      // Simple counting up by +1 (1, 2, 3, ?)
+      final start = 1 + rng.nextInt(3);
+      final seq = List.generate(3, (i) => start + i);
+      final ans = start + 3;
+      list.add(_seqChoice(seq, ans, 'Counting up: ${seq.join(', ')}, $ans!', rng));
+    } else if (band == AgeBand.explorer) {
       for (final step in [1, 2]) {
         final start = 1 + rng.nextInt(5);
         final seq = List.generate(4, (i) => start + i * step);
@@ -745,21 +866,17 @@ class LogicEngine {
         final ans = start + 4 * step;
         list.add(_seqChoice(seq, ans, 'Add +$step each time!', rng));
       }
-      // Doubling pattern
       final start = 2 + rng.nextInt(2);
       final seq = [start, start * 2, start * 4, start * 8];
       list.add(_seqChoice(seq, start * 16, 'Each number doubles (×2)!', rng));
     } else {
-      // Growing difference: +2, +4, +6, +8
       final start = 2 + rng.nextInt(5);
       final seq = [start, start + 2, start + 6, start + 12];
       final ans = start + 20;
       list.add(_seqChoice(seq, ans, 'Differences grow: +2, +4, +6, +8!', rng));
 
-      // Squares
       list.add(_seqChoice(const [1, 4, 9, 16], 25, 'Square numbers: 1², 2², 3², 4², 5²!', rng));
 
-      // Fibonacci-like
       final a = 2 + rng.nextInt(3);
       final b = a + 1 + rng.nextInt(2);
       final c = a + b;
@@ -776,9 +893,13 @@ class LogicEngine {
     Random rng,
   ) {
     final set = <int>{answer};
-    for (final delta in [-4, -2, -1, 1, 2, 3, 5]) {
+    for (final delta in [-2, -1, 1, 2, 3, 5]) {
       if (set.length >= 4) break;
       if (answer + delta > 0) set.add(answer + delta);
+    }
+    var fill = answer + 1;
+    while (set.length < 4) {
+      set.add(fill++);
     }
     final opts = set.toList()..shuffle(rng);
     return ChoiceQuestion(
@@ -813,18 +934,15 @@ class LogicEngine {
       String answer;
       String explain;
 
-      if (band == AgeBand.explorer) {
-        // ABAB?
+      if (band == AgeBand.sprout || band == AgeBand.explorer) {
         seq = '$a  $b  $a  $b  ?';
         answer = a;
         explain = 'The pattern alternates $a then $b!';
       } else if (band == AgeBand.adventurer) {
-        // ABCAB?
         seq = '$a  $b  $c  $a  $b  ?';
         answer = c;
         explain = 'The repeating trio is $a $b $c!';
       } else {
-        // A B B C A B B ?
         seq = '$a  $b  $b  $c  $a  $b  $b  ?';
         answer = c;
         explain = 'Every cycle goes $a, two $b, then $c!';
@@ -833,7 +951,7 @@ class LogicEngine {
       out.add(
         ChoiceQuestion(
           badge: 'Pattern Detective',
-          prompt: 'Which symbol completes the pattern?',
+          prompt: 'Which symbol comes next?',
           visualHeader: seq,
           options: symbols,
           correctIndex: symbols.indexOf(answer),
@@ -844,8 +962,27 @@ class LogicEngine {
     return out;
   }
 
-  static List<ChoiceQuestion> _oddOneOutFor(AgeBand band) {
+  static List<ChoiceQuestion> _fallbackOddOneOutFor(AgeBand band) {
     switch (band) {
+      case AgeBand.sprout:
+        return const [
+          ChoiceQuestion(
+            badge: 'Odd One Out',
+            prompt: 'Which one is NOT an animal?',
+            visualHeader: '🔎  Find the different one',
+            options: ['🚗 Car', '🐶 Dog', '🐱 Cat', '🐷 Pig'],
+            correctIndex: 0,
+            explanation: 'A Car is a vehicle; the others are animals!',
+          ),
+          ChoiceQuestion(
+            badge: 'Odd One Out',
+            prompt: 'Which one can you NOT eat?',
+            visualHeader: '🔎  Yummy or Not?',
+            options: ['⚽ Ball', '🍎 Apple', '🍌 Banana', '🍪 Cookie'],
+            correctIndex: 0,
+            explanation: 'You play with a Ball; the others are foods!',
+          ),
+        ];
       case AgeBand.explorer:
         return const [
           ChoiceQuestion(
@@ -864,16 +1001,7 @@ class LogicEngine {
             correctIndex: 0,
             explanation: 'Plane flies in the sky; the others are pets!',
           ),
-          ChoiceQuestion(
-            badge: 'Odd One Out',
-            prompt: 'Which one does NOT belong?',
-            visualHeader: '🔎  Spot the different one',
-            options: ['🎸 Guitar', '🔴 Red', '🔵 Blue', '🟢 Green'],
-            correctIndex: 0,
-            explanation: 'Guitar is an instrument; the others are colors!',
-          ),
         ];
-
       case AgeBand.adventurer:
         return const [
           ChoiceQuestion(
@@ -882,15 +1010,7 @@ class LogicEngine {
             visualHeader: '🧩  Logic Sort',
             options: ['🌊 Ocean', '🪐 Saturn', '🔴 Mars', '🌍 Earth'],
             correctIndex: 0,
-            explanation: 'Saturn, Mars, and Earth are planets; Ocean is water on Earth!',
-          ),
-          ChoiceQuestion(
-            badge: 'Odd One Out',
-            prompt: 'Which one does NOT belong with the others?',
-            visualHeader: '🧩  Logic Sort',
-            options: ['🕷️ Spider', '🦅 Eagle', '🐧 Penguin', '🦉 Owl'],
-            correctIndex: 0,
-            explanation: 'Eagle, Penguin, and Owl are birds; a Spider is an arachnid!',
+            explanation: 'Saturn, Mars, and Earth are planets; Ocean is water!',
           ),
           ChoiceQuestion(
             badge: 'Odd One Out',
@@ -901,7 +1021,6 @@ class LogicEngine {
             explanation: 'A circle has no straight sides or corners!',
           ),
         ];
-
       case AgeBand.champion:
         return const [
           ChoiceQuestion(
@@ -911,14 +1030,6 @@ class LogicEngine {
             options: ['15', '7', '11', '13'],
             correctIndex: 0,
             explanation: '7, 11, and 13 are prime numbers; 15 = 3 × 5!',
-          ),
-          ChoiceQuestion(
-            badge: 'Odd One Out',
-            prompt: 'Which animal does NOT belong?',
-            visualHeader: '🧬  Science Logic',
-            options: ['🐬 Dolphin', '🦈 Shark', '🐟 Salmon', '🐡 Pufferfish'],
-            correctIndex: 0,
-            explanation: 'Dolphins are mammals; the other three are fish!',
           ),
           ChoiceQuestion(
             badge: 'Analogy Lab',

@@ -5,6 +5,7 @@ import '../services/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/sparky_mascot.dart';
 import '../widgets/sprint_widgets.dart';
+import 'english_lesson_screen.dart';
 import 'game_play_screen.dart';
 
 class TodayTab extends StatelessWidget {
@@ -306,7 +307,119 @@ class TodayTab extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
+
+          // Featured English Lesson Spotlight
+          Builder(
+            builder: (context) {
+              final lessons = appState.englishLessonsFor(profile.ageBand);
+              if (lessons.isEmpty) return const SizedBox.shrink();
+              final nextLesson = lessons.firstWhere(
+                (l) => !profile.completedLessons.containsKey(l.id),
+                orElse: () => lessons.first,
+              );
+              final completedInBand = lessons
+                  .where((l) => profile.completedLessons.containsKey(l.id))
+                  .length;
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(24),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => EnglishLessonIntroScreen(
+                          appState: appState,
+                          lesson: nextLesson,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: AppColors.readingPrimary.withValues(alpha: 0.45),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            gradient: SkillType.reading.gradient,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            nextLesson.emoji,
+                            style: const TextStyle(fontSize: 28),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Text(
+                                    'ENGLISH LESSON',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.readingDark,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '$completedInBand/${lessons.length} done',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                nextLesson.title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                nextLesson.subtitle,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 18,
+                          color: AppColors.readingPrimary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
 
           // Quick Skill Powers Grid
           Row(

@@ -13,12 +13,14 @@ flowchart TD
     UI["Presentation Layer (lib/screens & lib/widgets)"]
     State["State Management (AppState - ChangeNotifier)"]
     Engines["Adaptive Game Engines (lib/games/game_engine.dart)"]
+    ContentDB["Content Store (ContentDatabase -> SQLite + JSON Assets)"]
     Models["Domain Models (lib/models)"]
-    Storage["Persistence Layer (StorageService -> SharedPreferences)"]
+    Storage["Profile Persistence (StorageService -> SharedPreferences)"]
 
     UI -->|"Reads state & dispatches actions"| State
     UI -->|"Generates age-tuned sessions"| Engines
-    Engines -->|"Consumes AgeBand & skillLevel"| Models
+    Engines -->|"Queries unseen questions & lessons"| ContentDB
+    State -->|"Seeds & caches lessons"| ContentDB
     State -->|"Updates profiles, XP, streaks, badges"| Models
     State -->|"Serializes JSON profiles"| Storage
 ```
@@ -39,10 +41,16 @@ lib/
 │   └── app_theme.dart                # Color palette, skill pillar colors, Material 3 ThemeData
 ├── models/
 │   ├── skill_type.dart               # SkillType enum (math, reading, memory, logic) & UI metadata
-│   └── kid_profile.dart              # AgeBand, KidAvatar, BadgeDefinition, GameSessionRecord, KidProfile
+│   ├── english_lesson.dart           # EnglishLesson & LessonLearnCard models
+│   └── kid_profile.dart              # AgeBand (3–12), KidAvatar, BadgeDefinition, GameSessionRecord, KidProfile
 ├── services/
-│   ├── storage_service.dart          # SharedPreferences JSON load/save abstraction
-│   └── app_state.dart                # ChangeNotifier managing profiles, Daily Sprint, XP, streaks & badges
+│   ├── content_database.dart         # SQLite database (sqflite) seeded from JSON assets + anti-repeat tracking
+│   ├── storage_service.dart          # SharedPreferences JSON load/save for kid profiles
+│   └── app_state.dart                # ChangeNotifier managing profiles, lessons, Daily Sprint, XP, streaks & badges
+assets/
+└── data/
+    ├── english_lessons.json          # 12 structured English Lessons (3 per age band, 36 learn cards, 78 questions)
+    └── question_bank.json            # 110 Word Choice, Word Builder Scramble, and Logic questions (ages 3–12)
 ├── games/
 │   └── game_engine.dart              # MathEngine, WordEngine, MemoryEngine, LogicEngine & question models
 ├── widgets/
@@ -105,7 +113,20 @@ State is managed centrally in `AppState` (`lib/services/app_state.dart`), which 
 
 ---
 
-## 5. Persistence Schema (`SharedPreferences`)
+## 5. Persistence & SQLite Schema
+
+### 5.1 Content Database (`SQLite` — `mindsprint_content.db`)
+Managed by `ContentDatabase` (`lib/services/content_database.dart`) using `sqflite` (with `sqflite_common_ffi` in unit tests and automatic in-memory JSON fallback on Flutter Web):
+
+| Table | Purpose |
+| --- | --- |
+| `metadata` | Tracks `seed_version` so bundled JSON upgrades auto-reseed safely |
+| `english_lessons` | Stores all 12 English Lessons (`age_band`, `order_index`, `learn_cards_json`, `question_count`) |
+| `choice_questions` | Indexed store (`skill`, `age_band`, `lesson_id`) for Word Spark, Pattern Lab, and English Lesson questions |
+| `word_scrambles` | Indexed store (`age_band`) for Word Builder letter-tile puzzles |
+| `seen_questions` | Per-kid anti-repeat log `(profile_id, question_id, seen_at)` prioritizing unseen questions first |
+
+### 5.2 Profile Persistence (`SharedPreferences`)
 
 `StorageService` (`lib/services/storage_service.dart`) stores two keys:
 

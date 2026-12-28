@@ -394,6 +394,12 @@ class _ParentTabState extends State<ParentTab> {
                     text:
                         'Great next practice: ${focusArea.gameTitle} (${focusArea.fullLabel})',
                   ),
+                  const SizedBox(height: 6),
+                  _InsightRow(
+                    emoji: '📚',
+                    text:
+                        'English Lessons completed: ${profile.completedLessons.length} of 12',
+                  ),
                 ],
                 const Divider(height: 24, color: AppColors.border),
                 ...SkillType.values.map((skill) {
@@ -486,10 +492,10 @@ class _ParentTabState extends State<ParentTab> {
                   ),
                 ),
                 Slider(
-                  value: profile.age.toDouble(),
-                  min: 5,
+                  value: profile.age.toDouble().clamp(3, 12),
+                  min: 3,
                   max: 12,
-                  divisions: 7,
+                  divisions: 9,
                   label: 'Age ${profile.age}',
                   onChanged: (v) {
                     widget.appState.updateProfile(

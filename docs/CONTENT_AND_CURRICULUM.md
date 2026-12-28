@@ -4,15 +4,16 @@ This document details MindSprint's educational content, age-adaptive tracks, gam
 
 ---
 
-## 1. Adaptive Age Tracks (Ages 5–12)
+## 1. Adaptive Age Tracks (Ages 3–12)
 
-Each kid profile selects an exact age (`5` through `12`), which maps to an `AgeBand` in `lib/models/kid_profile.dart`:
+Each kid profile selects an exact age (`3` through `12`), which maps to an `AgeBand` in `lib/models/kid_profile.dart`:
 
 | Age Band | Ages | Starting Skill Score | Focus & Cognitive Style |
 | --- | --- | --- | --- |
-| **Explorer** | 5–6 | 200 | Concrete visual counting, phonics/picture words, 3×3 memory grids, ABAB shape patterns |
-| **Adventurer** | 7–9 | 250 | Mental arithmetic & times tables, spelling/synonyms/context clues, 3×3–4×4 memory grids, skip-counting & category logic |
-| **Champion** | 10–12 | 300 | Clean division, order of operations & missing factors, rich vocabulary & 6–8 letter scrambles, 4×4–5×5 grids, squares/Fibonacci/analogies |
+| **Little Sprout** | 3–4 | 160 | ABC letters, animal sounds, colors, counting 1–5, 2×2 memory grids, bright ABAB patterns |
+| **Explorer** | 5–6 | 200 | Phonics & sight words, visual sums, 3×3 memory grids, shape patterns |
+| **Adventurer** | 7–9 | 250 | Grammar, reading & vocab, mental math, 3×3–4×4 memory grids, skip-counting & category logic |
+| **Champion** | 10–12 | 300 | Roots, figurative language & inference, speed math, 4×4–5×5 grids, squares/Fibonacci/analogies |
 
 ### Dynamic Mastery Scaling (Levels 1–10)
 In addition to age band, each skill independently tracks a `skillLevel` (`1..10`):
@@ -62,6 +63,13 @@ All generators live in `lib/games/game_engine.dart` and run inside `lib/screens/
   - *Adventurer (7–9)*: +3/+4/+5 skip-counting & doubling (`×2`), ABC repeating trios, category/geometry odd-one-out (e.g., Circle vs. Polygons, Spider vs. Birds).
   - *Champion (10–12)*: Growing-difference sequences (`+2, +4, +6, +8`), square numbers (`1, 4, 9, 16, ?`), Fibonacci-like sums, ABBC cycles, prime-number/science odd-one-out, and verbal analogies (`BOOK : READ :: TELESCOPE : Observe`).
 
+### 2.5 Guided English Lessons (12 Structured Lessons in SQLite)
+Seeded from `assets/data/english_lessons.json` into `mindsprint_content.db`, every lesson pairs **3 Sparky Quick Learn Cards** with **6–7 practice questions**:
+- **Little Sprout (3–4)**: *ABC Letter Friends*, *Animals & Sounds*, *Colors & Everyday Words*
+- **Explorer (5–6)**: *Phonics & Word Families*, *Sight Words & Opposites*, *Simple Sentences & A / An*
+- **Adventurer (7–9)**: *Nouns, Verbs & Adjectives*, *Tricky Sound-Alikes & Vocab*, *Mini Story Detective*
+- **Champion (10–12)**: *Prefixes, Suffixes & Roots*, *Grammar & Figurative Language*, *Reading Inference Lab*
+
 ---
 
 ## 3. Daily Sprint, Scoring, Streaks & Badges
@@ -93,15 +101,15 @@ All generators live in `lib/games/game_engine.dart` and run inside `lib/screens/
 | `word_wizard` | Word Wizard 📖 | Reach Level 3 in Word Spark |
 | `memory_master` | Memory Ace 🧠 | Reach Level 3 in Memory Matrix |
 | `logic_legend` | Puzzle Pro 🧩 | Reach Level 3 in Pattern Lab |
+| `english_star` | English Star 📚 | Complete 3 English Lessons |
 
 ---
 
 ## 4. Extending Content & Adding New Games
 
-### Adding New Questions to Existing Games
-- **Word Spark**: Add entries to `_choicesFor(AgeBand)` or `_scramblesFor(AgeBand)` in `lib/games/game_engine.dart`. Answer options are automatically shuffled at runtime, so keep the correct option at `correctIndex: 0`.
-- **Pattern Lab**: Add new `ChoiceQuestion` items to `_oddOneOutFor(AgeBand)` or add sequence generators inside `_generateNumberSequences`.
-- **Rocket Math**: Add new mode branches inside `MathEngine._generateOne`.
+### Adding New Questions or English Lessons
+- Edit `assets/data/english_lessons.json` or `assets/data/question_bank.json`.
+- Increment `_seedVersion` in `lib/services/content_database.dart` so existing installations automatically refresh their SQLite content tables while preserving each kid's `seen_questions` history and profile progress.
 
 ### Adding a New Skill Pillar or Mini-Game
 1. Add a value to `SkillType` in `lib/models/skill_type.dart` with its label, game title, gradient, and icon.

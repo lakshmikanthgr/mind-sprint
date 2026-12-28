@@ -172,12 +172,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Age Selector (5-12)
+              // Age Selector (3-12)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Select Age (5–12)',
+                    'Select Age (3–12)',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Container(
@@ -204,8 +204,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: List.generate(8, (i) {
-                  final age = 5 + i;
+                children: List.generate(10, (i) {
+                  final age = 3 + i;
                   final selected = age == _selectedAge;
                   return GestureDetector(
                     onTap: () => setState(() => _selectedAge = age),
