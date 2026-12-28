@@ -1,0 +1,244 @@
+import 'package:material_ui/material_ui.dart';
+import '../models/kid_profile.dart';
+import '../models/skill_type.dart';
+import '../services/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/sprint_widgets.dart';
+import 'game_play_screen.dart';
+
+class GamesTab extends StatefulWidget {
+  final AppState appState;
+
+  const GamesTab({super.key, required this.appState});
+
+  @override
+  State<GamesTab> createState() => _GamesTabState();
+}
+
+class _GamesTabState extends State<GamesTab> {
+  SkillType? _filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.appState.activeProfile!;
+    final skills = _filter == null ? SkillType.values : [_filter!];
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Brain Arcade',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Tuned for ${profile.ageBand.title}s (${profile.ageBand.ageRange}) — pick any game to practice!',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 14),
+
+          // Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _FilterChip(
+                  label: 'All Games',
+                  selected: _filter == null,
+                  color: AppColors.primary,
+                  onTap: () => setState(() => _filter = null),
+                ),
+                ...SkillType.values.map(
+                  (skill) => Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: _FilterChip(
+                      label: '${skill.emoji} ${skill.label}',
+                      selected: _filter == skill,
+                      color: skill.primaryColor,
+                      onTap: () => setState(() => _filter = skill),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Rich Game Cards
+          ...skills.map((skill) {
+            final best = profile.bestGameScores[skill] ?? 0;
+            final level = profile.skillLevels[skill] ?? 1;
+            final skillScore = profile.skillScores[skill] ?? 250;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.border, width: 1.5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            gradient: skill.gradient,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(skill.icon, color: Colors.white, size: 30),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    skill.gameTitle,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: skill.primaryColor.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      'Level $level',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: skill.darkColor,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                skill.fullLabel,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      skill.gameTagline,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        StatPill(
+                          emoji: '🏅',
+                          text: 'Best: $best',
+                          backgroundColor: AppColors.gold.withValues(alpha: 0.18),
+                          textColor: AppColors.goldDark,
+                        ),
+                        const SizedBox(width: 8),
+                        StatPill(
+                          emoji: '⚡',
+                          text: 'Skill: $skillScore',
+                          backgroundColor: skill.primaryColor.withValues(alpha: 0.14),
+                          textColor: skill.darkColor,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SprintButton(
+                      label: 'Play ${skill.gameTitle}',
+                      icon: Icons.play_arrow_rounded,
+                      height: 48,
+                      color: skill.primaryColor,
+                      shadowColor: skill.darkColor,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => GamePlayScreen(
+                              appState: widget.appState,
+                              skill: skill,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected ? color : AppColors.border,
+            width: 1.5,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : AppColors.textPrimary,
+            fontWeight: FontWeight.w800,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+}
